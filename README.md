@@ -1,6 +1,6 @@
 # bminhtml
 
-[Documentation](https://dhairyamajmudar.github.io/bminhtml/) · [MIT license](LICENSE)
+[Documentation](docs/src/content/docs/bminhtml/index.md) · [MIT license](LICENSE)
 
 Compact generated HTML by removing ordinary comments between tags and collapsing whitespace in tag markup. Text, quoted attributes, and inline code are preserved. Foreign markup and ambiguous raw-text constructs are passed through from the point they are encountered.
 
@@ -30,7 +30,7 @@ The library accepts a byte slice and returns `std.bytes.Bytes` with zero host ca
 
 ## Project guides
 
-- [Go, TypeScript, and Python integration](docs/interop.md)
+- [Language integration examples](docs/src/content/docs/bminhtml/interop.md)
 - [SDK build and packaging guide](bindings/README.md)
-- [Benchmark methodology and results](bench/README.md)
+- [Benchmark methodology and results](docs/src/content/docs/bminhtml/benchmarks.md)
 - [Contributing and checking changes](CONTRIBUTING.md)

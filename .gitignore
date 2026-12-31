@@ -3,3 +3,7 @@
 __pycache__/
 /bench/node_modules/
 /dist/
+/docs/.astro/
+/docs/.vercel/
+/docs/dist/
+/docs/node_modules/

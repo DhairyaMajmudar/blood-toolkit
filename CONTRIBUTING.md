@@ -10,11 +10,25 @@ blood lint
 blood build bminhtml_cli.main -o bminhtml
 ```
 
-Keep input and output handling in the CLI so the library stays usable without host capabilities. Add a small test that demonstrates the behavior affected by your change. For performance work, include the fixture and upstream command, verify the output first, then report timings and output sizes. The [benchmark instructions](bench/README.md) show the current comparison.
+Keep input and output handling in the CLI so the library stays usable without host capabilities. Add a small test that demonstrates the behavior affected by your change. For performance work, include the fixture and upstream command, verify the output first, then report timings and output sizes. The [benchmark instructions](docs/src/content/docs/bminhtml/benchmarks.md) show the current comparison.
 
 ## Documentation
 
-Edit [docs/index.html](docs/index.html) and [docs/site.css](docs/site.css). Open `docs/index.html` in a browser to preview locally. GitHub Pages serves the `docs/` directory from `main` with no build step. If you update the benchmark table, record the full run in [bench/README.md](bench/README.md) and copy the medians to the documentation page.
+The docs use Astro Starlight. Edit the Markdown pages in [docs/src/content/docs](docs/src/content/docs). Each package has its own folder. The [sidebar configuration](docs/astro.config.mjs) defines the package navigation.
+
+Use Node.js 24 to run the docs locally.
+
+```sh
+cd docs
+npm ci
+npm run dev
+```
+
+Run `npm run build` from `docs/` to check the production build. Vercel builds the static pages into `dist/`.
+
+### Vercel setup
+
+Import the GitHub repository in Vercel and set the **Root Directory** to `docs`. Use the **Astro** framework preset and Node.js **24.x**. Keep the preset build and output settings. See [Astro on Vercel](https://docs.astro.build/en/guides/deploy/vercel/).
 
 ## Release
 
