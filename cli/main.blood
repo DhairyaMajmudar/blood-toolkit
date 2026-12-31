@@ -1,0 +1,8 @@
+namespace bminhtml_cli
+
+/// Read HTML from stdin and write compacted HTML to stdout. Input is limited to 64 MiB.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let input = std.sys.Stdio.read_all_bytes(64 * 1024 * 1024)?
+    let output = bminhtml.minify(input.view_of())
+    std.sys.Stdio.write_out(output.view_of())?
+}

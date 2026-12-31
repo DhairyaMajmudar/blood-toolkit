@@ -1,0 +1,16 @@
+namespace bminhtml
+
+test "compact markup while preserving text, attributes, and embedded code" {
+    let output = minify(b"<!DOCTYPE html><!-- note --><b   title='a >  b'>a  b</b><!--$--><SCRIPT>let s = '<x   y>'; </SCRIPT>")
+    assert output.view_of().eq(b"<!DOCTYPE html><b title='a >  b'>a  b</b><!--$--><SCRIPT>let s = '<x   y>'; </SCRIPT>")
+}
+
+test "unknown declarations and foreign markup are retained" {
+    let output = minify(b"<p  a='b'><svg><!-- note --><text> a </text></svg>")
+    assert output.view_of().eq(b"<p a='b'><svg><!-- note --><text> a </text></svg>")
+}
+
+test "comments separating text cannot create new entities" {
+    let output = minify(b"<p>&am<!-- note -->p;</p>")
+    assert output.view_of().eq(b"<p>&am<!-- note -->p;</p>")
+}

@@ -1,0 +1,9 @@
+{
+  "name": "bminhtml-benchmark",
+  "private": true,
+  "dependencies": {
+    "@swc/html": "1.16.32",
+    "html-minifier-terser": "8.0.0",
+    "htmlnano": "4.0.0"
+  }
+}

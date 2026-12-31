@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build and use bminhtml, an HTML minifier written in Blood.">
+  <title>bminhtml · HTML minifier for generated pages</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <nav class="wrap" aria-label="Documentation">
+      <a class="brand" href="./">bminhtml</a>
+      <div class="links">
+        <a href="#install">Install</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="https://github.com/DhairyaMajmudar/bminhtml">GitHub</a>
+      </div>
+    </nav>
+  </header>
+  <main class="wrap" id="main">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">An HTML minifier for generated pages</h1>
+      <p>bminhtml is a CLI and library written in Blood. It compacts tag markup and strips ordinary comments between tags while preserving text, quoted attributes, and inline code.</p>
+      <a class="button" href="#install">Build from source</a>
+    </section>
+
+    <section id="install">
+      <h2>Install the CLI</h2>
+      <p>Install <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.28">Blood 0.0.28</a>, then build the executable.</p>
+      <pre><code>git clone https://github.com/DhairyaMajmudar/bminhtml.git
+cd bminhtml
+blood build bminhtml_cli.main -o bminhtml</code></pre>
+      <p>Pipe in up to 64 MiB of HTML and read the result from stdout.</p>
+      <pre><code>./bminhtml &lt; page.html &gt; page.min.html</code></pre>
+    </section>
+
+    <section id="library">
+      <h2>Use it in your project</h2>
+      <p>Add the Blood package at a pinned version.</p>
+      <pre><code>blood pkg add https://github.com/DhairyaMajmudar/bminhtml.git --tag v0.1.0</code></pre>
+      <pre><code>let compact = bminhtml.minify(b"&lt;b   class=tag&gt;Hi&lt;/b&gt;")
+assert compact.view_of().eq(b"&lt;b class=tag&gt;Hi&lt;/b&gt;")</code></pre>
+      <p>For Go, TypeScript, and Python, call the executable from your program. <a href="https://github.com/DhairyaMajmudar/bminhtml/blob/main/docs/interop.md">See integration examples</a>.</p>
+    </section>
+
+    <section id="benchmarks">
+      <h2>Benchmarks</h2>
+      <p>Generated HTML, six fresh processes per tool on an Apple M5. Each tool produced the same output size and passed the fixture’s checks for tags, attributes, and text. The timings include startup and stdin/stdout.</p>
+      <div class="table-wrap" role="region" aria-label="Benchmark results" tabindex="0">
+        <table>
+          <caption>Median wall time in milliseconds</caption>
+          <thead>
+            <tr><th scope="col">Tool</th><th scope="col">2.2 kB</th><th scope="col">4.66 MB</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">bminhtml</th><td>8.9</td><td>37.2</td></tr>
+            <tr><th scope="row">minify-html</th><td>10.6</td><td>86.8</td></tr>
+            <tr><th scope="row">tdewolff/minify</th><td>10.8</td><td>50.1</td></tr>
+            <tr><th scope="row">html-minifier-terser</th><td>60.9</td><td>265.7</td></tr>
+            <tr><th scope="row">@swc/html</th><td>33.6</td><td>5,124.6</td></tr>
+            <tr><th scope="row">htmlnano</th><td>42.1</td><td>202.1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The fixture exercises repeated tags and comments. <a href="https://github.com/DhairyaMajmudar/bminhtml/tree/main/bench">See exact versions, run ranges, and reproduction steps</a>.</p>
+    </section>
+
+    <section id="contribute">
+      <h2>Contribute</h2>
+      <p>Report a bug with a small HTML example, or edit this static site in a pull request. <a href="https://github.com/DhairyaMajmudar/bminhtml/blob/main/CONTRIBUTING.md">Read the contributor guide</a>.</p>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a href="https://github.com/DhairyaMajmudar/bminhtml/blob/main/LICENSE">MIT license</a>
+    <a href="https://github.com/DhairyaMajmudar/bminhtml/edit/main/docs/index.html">Edit this page</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,6 @@
+Package {
+    name: "bminhtml"
+    version: "0.1.0"
+    src: "src"
+    caps: []
+}

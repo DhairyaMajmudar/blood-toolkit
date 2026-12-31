@@ -1,0 +1,127 @@
+namespace bminhtml
+
+priv fn space(byte: u8) -> bool {
+    byte == ' ' || byte == '\t' || byte == '\n' || byte == '\r' || byte == '\x0c'
+}
+
+priv fn alpha(byte: u8) -> bool {
+    let lower = byte | 0x20
+    lower >= 'a' && lower <= 'z'
+}
+
+/// Find the tag's closing `>` from `start`, skipping quoted values. Returns the input length if missing.
+priv fn tag_end(input: [u8], start: u64) -> u64 {
+    let at = start
+    while at < input.len() {
+        at = std.bytes.find_byte3(input, at, input.len(), '>', '\'', '"')
+        if at == input.len() || input[at] == '>' { break }
+        let quote = input[at]
+        at = std.bytes.find_byte(input, at + 1, input.len(), quote)
+        if at < input.len() { at += 1 }
+    }
+    at
+}
+
+/// Copy the tag from `start` through `end` into `output`, using one space per unquoted whitespace run.
+priv fn append_tag(input: [u8], start: u64, end: u64, mut output: std.bytes.Bytes) {
+    let at = start
+    let copy_from = start
+    while at < end {
+        let byte = input[at]
+        if byte == '"' || byte == '\'' {
+            at = std.bytes.find_byte(input, at + 1, end, byte) + 1
+        } else if space(byte) {
+            output.push_bytes(input[copy_from..at])
+            output.push_byte(' ')
+            at += 1
+            while at < end && space(input[at]) { at += 1 }
+            copy_from = at
+        } else {
+            at += 1
+        }
+    }
+    output.push_bytes(input[copy_from..end + 1])
+}
+
+/// Find the closing tag for `name` after `start`. Returns the input length if missing.
+priv fn raw_text_end(input: [u8], start: u64, name: str) -> u64 {
+    let at = start
+    while at < input.len() {
+        let marker = std.bytes.find(input, at, input.len(), b"</")
+        let end = marker + 2 + name.len()
+        if end >= input.len() { break }
+        if (input[end] == '>' || input[end] == '/' || space(input[end]))
+            && std.bytes.eq_ignore_ascii_case(input, marker + 2, end, name) {
+            return marker
+        }
+        at = marker + 2
+    }
+    input.len()
+}
+
+/// Read generated HTML from `input` and return the compacted bytes. Text and
+/// quoted attribute values are copied as-is. If scanning stops on foreign or
+/// ambiguous markup, the remaining bytes are copied as-is too.
+pub fn minify(input: [u8]) -> std.bytes.Bytes {
+    let output = std.bytes.Bytes.with_capacity(input.len())
+    let at: u64 = 0
+    while at < input.len() {
+        let marker = std.bytes.find_byte(input, at, input.len(), '<')
+        output.push_bytes(input[at..marker])
+        at = marker
+        if input.len() - at < 2 { break }
+
+        if input.len() - at >= 4 && input[at..at + 4].eq(b"<!--") {
+            let close = std.bytes.find(input, at + 4, input.len(), b"--")
+            if input.len() - close < 3 || input[close + 2] != '>' { break }
+            // Remove ordinary comments between tags without joining HTML text or entities.
+            let left_boundary = at == 0 || input[at - 1] == '>'
+            let right_boundary = close + 3 == input.len() || input[close + 3] == '<'
+            if !left_boundary || !right_boundary || close == at + 4 || !space(input[at + 4]) {
+                output.push_bytes(input[at..close + 3])
+            }
+            at = close + 3
+            continue
+        }
+
+        let closing = input[at + 1] == '/'
+        let name_start = at + (if closing { 2 } else { 1 })
+        if name_start >= input.len() || !alpha(input[name_start]) {
+            if input[at + 1] == '!' || input[at + 1] == '?' || closing {
+                if input[at + 1] != '!' || input.len() - at < 10
+                    || !std.bytes.eq_ignore_ascii_case(input, at + 2, at + 9, "doctype")
+                    || !space(input[at + 9]) { break }
+                let end = tag_end(input, at + 10)
+                if end >= input.len() { break }
+                output.push_bytes(input[at..end + 1])
+                at = end + 1
+            } else {
+                output.push_byte('<')
+                at += 1
+            }
+            continue
+        }
+
+        let name_end = name_start
+        while name_end < input.len() && alpha(input[name_end]) { name_end += 1 }
+        let end = tag_end(input, name_end)
+        if end >= input.len() { break }
+        let name = if input[name_end] == '>' || input[name_end] == '/' || space(input[name_end]) {
+            std.text.ascii_lower_str(std.text.from_utf8_slice(input[name_start..name_end]) ?? "")
+        } else { "" }
+        // shortcut: these elements change how markup is read, upgrade with an HTML tokenizer before scanning past them.
+        if !closing && (name == "svg" || name == "math" || name == "noscript" || name == "plaintext") { break }
+
+        append_tag(input, at, end, mut output)
+        at = end + 1
+        if !closing && (name == "script" || name == "style" || name == "title" || name == "textarea"
+            || name == "xmp" || name == "iframe" || name == "noembed" || name == "noframes") {
+            let close = raw_text_end(input, at, name)
+            if name == "script" && std.bytes.find(input, at, close, b"<!--") < close { break }
+            output.push_bytes(input[at..close])
+            at = close
+        }
+    }
+    output.push_bytes(input[at..input.len()])
+    output
+}
