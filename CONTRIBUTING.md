@@ -14,7 +14,7 @@ Keep input and output handling in the CLI so the library stays usable without ho
 
 ## Documentation
 
-The docs use Astro Starlight. Edit the Markdown pages in [docs/src/content/docs](docs/src/content/docs). Each package has its own folder. The [sidebar configuration](docs/astro.config.mjs) defines the package navigation.
+The docs use Astro Starlight. Edit the Markdown pages in [docs/src/content/docs](docs/src/content/docs). Each package has its own folder. When adding a package, update the [homepage catalog](docs/src/components/PackageCatalog.astro) and the [sidebar](docs/astro.config.mjs). Keep the homepage benchmark summary in sync with the full benchmark guide.
 
 Use Node.js 24 to run the docs locally.
 

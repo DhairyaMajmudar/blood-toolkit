@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.4",
+    "@fontsource-variable/bricolage-grotesque": "6.0.3",
     "astro": "7.5.5"
   },
   "overrides": {

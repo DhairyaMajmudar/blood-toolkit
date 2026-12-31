@@ -1,0 +1,148 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+
+const timings = [
+  { name: 'bminhtml', milliseconds: 37.2 },
+  { name: 'minify-html', milliseconds: 86.8 },
+];
+---
+
+<div class="catalog">
+  <section class="speed" aria-labelledby="speed-title">
+    <div class="speed-copy">
+      <h2 id="speed-title">Same output size, less time.</h2>
+      <p>Median wall time on 4.66 MB of generated HTML, including process startup.</p>
+      <a href="/bminhtml/benchmarks/">See all six tools and reproduce the benchmark <span aria-hidden="true">↗</span></a>
+    </div>
+    <ul class="timings" aria-label="Median minification time">
+      {timings.map(({ name, milliseconds }) => (
+        <li>
+          <span>{name}</span>
+          <span class="track" aria-hidden="true"><span style={`width: ${milliseconds / 86.8 * 100}%`}></span></span>
+          <strong>{milliseconds} ms</strong>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="packages" id="packages" aria-labelledby="packages-title">
+    <h2 id="packages-title">Packages</h2>
+    <div class="package-grid">
+      <article class="package released">
+        <div class="package-meta"><span>HTML minifier</span><span class="release">v0.1.0</span></div>
+        <h3><a href="/bminhtml/">bminhtml <span aria-hidden="true">↗</span></a></h3>
+        <p>Compact generated HTML from the terminal or directly in your Blood code.</p>
+      </article>
+      <article class="package coming-soon">
+        <h3>More packages coming soon</h3>
+        <p>Have an idea for a Blood tool? Get in touch.</p>
+        <div class="contact-links">
+          <a href="https://www.linkedin.com/in/dhairya-majmudar/" aria-label="LinkedIn" title="LinkedIn">
+            <Icon name="linkedin" size="1.2rem" />
+          </a>
+          <a href="https://github.com/DhairyaMajmudar" aria-label="GitHub" title="GitHub">
+            <Icon name="github" size="1.2rem" />
+          </a>
+          <a href="https://gitlab.com/DhairyaMajmudar" aria-label="GitLab" title="GitLab">
+            <Icon name="gitlab" size="1.2rem" />
+          </a>
+          <a href="https://x.com/majmudar777" aria-label="Twitter" title="Twitter">
+            <Icon name="twitter" size="1.2rem" />
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div class="catalog-footer">
+    <p>Created by <a href="https://github.com/DhairyaMajmudar">Dhairya Majmudar</a></p>
+    <a href="https://blood-lang.org/">Blood language <span aria-hidden="true">↗</span></a>
+    <a href="https://github.com/DhairyaMajmudar/bminhtml/blob/main/CONTRIBUTING.md">Contribute <span aria-hidden="true">↗</span></a>
+  </div>
+</div>
+
+<style>
+  .catalog { margin: 0; }
+  .catalog :is(h2, h3, p, ul, li) { margin: 0; }
+  .catalog h2, .catalog h3 { font-family: var(--bp-display); color: var(--sl-color-white); letter-spacing: -.035em; line-height: 1.08; }
+  .catalog h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); }
+  .catalog h3 { font-size: 1.65rem; }
+  .catalog p { color: var(--sl-color-gray-2); line-height: 1.55; }
+  .catalog a { color: var(--bp-accent); text-underline-offset: .22em; }
+  .speed {
+    display: grid;
+    grid-template-columns: 1fr .95fr;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2.7rem);
+    padding: clamp(1rem, 2.4vw, 1.6rem);
+    border: 1px solid var(--bp-border);
+    border-radius: .75rem;
+    background: var(--bp-panel);
+  }
+
+  .speed-copy p { margin-top: .55rem; }
+  .speed-copy a { display: inline-block; margin-top: .55rem; font-size: .88rem; font-weight: 650; }
+  .timings { display: grid; padding: 0; gap: .6rem; list-style: none; }
+  .timings li { display: grid; align-items: center; grid-template-columns: 13ch 1fr 7.5ch; gap: .65rem; font: 550 .8rem/1.5 var(--bp-mono); }
+  .timings strong { color: var(--sl-color-white); text-align: right; font-variant-numeric: tabular-nums; }
+  .track, .track span { display: block; height: .42rem; border-radius: 2px; }
+  .track { background: var(--bp-inset); }
+  .track span { background: var(--bp-comparator); }
+  .timings li:first-child .track span { background: var(--bp-accent); }
+  .packages { margin-top: clamp(2rem, 5vw, 4.5rem); scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem); }
+  .package-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; margin-top: 1rem; }
+  .package {
+    position: relative;
+    margin: 0;
+    padding: clamp(.85rem, 2vw, 1.25rem);
+    border: 1px solid var(--bp-border);
+    border-radius: .75rem;
+    background: var(--bp-panel);
+  }
+
+  .package h3 { margin-top: .9rem; }
+  .coming-soon h3 { margin-top: 0; }
+  .contact-links { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .65rem; }
+  .contact-links a {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--bp-border);
+    border-radius: .5rem;
+    background: var(--bp-inset);
+    color: var(--sl-color-white);
+  }
+  .contact-links a:hover, .contact-links a:focus-visible {
+    border-color: var(--bp-accent);
+    color: var(--bp-accent);
+  }
+  .package p { margin-top: .5rem; font-size: .92rem; }
+  .package h3 a { color: inherit; text-decoration: none; }
+  .package h3 a:hover { color: var(--bp-accent); }
+  .package h3 a span { font-size: .83em; }
+  .package-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .35rem .75rem;
+    flex-wrap: wrap;
+    color: var(--sl-color-gray-2);
+    font: 550 .7rem/1.4 var(--bp-mono);
+  }
+
+  .released { border-color: var(--bp-signal-border); background: var(--bp-tint); }
+  .release { color: var(--bp-accent); }
+  .catalog-footer { display: flex; flex-wrap: wrap; gap: 1.1rem; border-top: 1px solid var(--bp-border); margin-top: 2.35rem; padding-top: .9rem; }
+  .catalog-footer :is(a, p) { color: var(--sl-color-gray-2); font-size: .87rem; }
+  .catalog-footer p { margin-inline-end: auto; }
+
+  @media (max-width: 47.99rem) {
+    .speed { grid-template-columns: 1fr; }
+    .package-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 23rem) {
+    .timings li { grid-template-columns: 12ch 1fr 7.5ch; gap: .3rem; }
+  }
+</style>

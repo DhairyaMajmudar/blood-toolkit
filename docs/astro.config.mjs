@@ -8,17 +8,20 @@ export default defineConfig({
   output: 'static',
   site: productionDomain ? `https://${productionDomain}` : undefined,
   redirects: {
-    '/': '/bminhtml/',
     '/benchmarks': '/bminhtml/benchmarks/',
     '/interop': '/bminhtml/interop/',
   },
   integrations: [
     starlight({
-      title: 'bminhtml',
+      title: 'Blood Packages',
       favicon: '/favicon-core-spark.png',
+      logo: { src: './src/assets/core-spark.png' },
       social: [{ icon: 'github', label: 'GitHub', href: repository }],
       editLink: { baseUrl: `${repository}/edit/main/docs/` },
+      customCss: ['./src/styles/theme.css'],
+      components: { Hero: './src/components/HomeHero.astro' },
       sidebar: [
+        { label: 'Packages', link: '/' },
         {
           label: 'bminhtml',
           items: [
