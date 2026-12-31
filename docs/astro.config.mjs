@@ -26,7 +26,8 @@ export default defineConfig({
           label: 'bminhtml',
           items: [
             { label: 'Quickstart', slug: 'bminhtml' },
-            { label: 'Language integration', slug: 'bminhtml/interop' },
+            { label: 'CLI reference', slug: 'bminhtml/cli' },
+            { label: 'Use from code', slug: 'bminhtml/interop' },
             { label: 'Benchmarks', slug: 'bminhtml/benchmarks' },
           ],
         },
