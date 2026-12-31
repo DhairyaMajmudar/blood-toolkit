@@ -4,6 +4,21 @@ The HTML minifier is written in Blood. Node.js, Deno, and browsers use the same 
 
 All SDKs provide a string API and a byte API for inputs up to 64 MiB. They use the same minification behavior as the CLI.
 
+## Install from npm
+
+With Node.js 18 or later, run the CLI directly or install the package to import it into your project.
+
+```sh
+npx bminhtml < page.html > page.min.html
+npm install bminhtml
+```
+
+```js
+import { minify } from "bminhtml";
+
+const html = minify("<p   class=note>Hello</p>");
+```
+
 ## Build from source
 
 Use Python 3.9+, Blood 0.0.28, host Clang 16+ with Wasm support, a WASI SDK with `bin/wasm-ld`, Rust and Cargo, Node.js 18+ with npm, Deno, JDK 17+ and Maven. The native archives are built for the current host. Assemble on each supported host before shipping a portable native distribution.
@@ -14,12 +29,22 @@ npm pack --pack-destination dist/sdk ./dist/sdk/js
 (cd dist/sdk/js && deno publish --dry-run --allow-dirty)
 (cd dist/sdk/rust && cargo package --allow-dirty)
 mvn -f dist/sdk/java/pom.xml package
-python3 bindings/tests/smoke.py --jdk "$JAVA_HOME"
 ```
+
+To build and test fresh packages in an isolated directory, run `python3 bindings/tests/smoke.py --wasi-sdk /path/to/wasi-sdk --jdk "$JAVA_HOME"`.
 
 ### Node.js and TypeScript
 
+To package only the npm CLI and SDK, build the WebAssembly module and pack the staged npm package from the repository root.
+
+```sh
+python3 bindings/build.py --js-only --wasi-sdk /path/to/wasi-sdk
+npm pack --pack-destination dist/sdk ./dist/sdk/js
+```
+
 Install the local tarball with `npm install /path/to/bminhtml-0.1.0.tgz`.
+
+The tarball also includes the CLI. Run `npm exec --yes --package=/path/to/bminhtml-0.1.0.tgz -- bminhtml < page.html > page.min.html` to try it without a global install.
 
 ```js
 import { minify, minifyBytes } from "bminhtml";

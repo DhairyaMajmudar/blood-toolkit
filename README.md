@@ -6,12 +6,21 @@ Compact generated HTML by removing ordinary comments between tags and collapsing
 
 ## Command line
 
-Build with [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28) from this directory. The CLI reads at most 64 MiB from stdin.
+Run [bminhtml from npm](https://www.npmjs.com/package/bminhtml) with Node.js 18 or later.
 
 ```sh
-blood build bminhtml_cli.main -o bminhtml
-./bminhtml < page.html > page.min.html
+npx bminhtml < page.html > page.min.html
 ```
+
+To use it in a build, add it to your project and run the installed command.
+
+```sh
+npm install --save-dev bminhtml
+npm exec -- bminhtml --version
+npm exec -- bminhtml < page.html > page.min.html
+```
+
+The CLI reads up to 64 MiB of HTML from stdin. See the [CLI reference](docs/src/content/docs/bminhtml/cli.md) for flags and exit codes, or the [contributor guide](CONTRIBUTING.md) to build from source.
 
 ## Use in another Blood project
 
