@@ -6,7 +6,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: anomalyco/blood/.github/actions/setup-blood@c3b7430d145ebedb7248e0b92a86780d14c8c211 # v0.0.28
@@ -18,3 +18,19 @@ jobs:
         run: |
           result=$(printf '%s' '<b   class=tag>Hi</b><!-- note -->' | ./bminhtml)
           test "$result" = '<b class=tag>Hi</b>'
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: 24
+      - uses: denoland/setup-deno@667a34cdef165d8d2b2e98dde39547c9daac7282 # v2.0.4
+        with:
+          deno-version: v2.x
+      - name: Install the Wasm linker
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+      - name: Build and test fresh SDK packages
+        run: python3 bindings/tests/smoke.py --wasi-sdk /usr --jdk "$JAVA_HOME"
+      - name: Build the docs website
+        run: |
+          npm ci --prefix docs
+          npm run build --prefix docs
