@@ -20,6 +20,7 @@ export default defineConfig({
       editLink: { baseUrl: `${repository}/edit/main/docs/` },
       customCss: ['./src/styles/theme.css'],
       components: { Hero: './src/components/HomeHero.astro' },
+      routeMiddleware: './src/docs-metadata.ts',
       sidebar: [
         { label: 'Packages', link: '/' },
         {

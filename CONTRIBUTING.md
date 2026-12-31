@@ -26,6 +26,8 @@ npm run dev
 
 Run `npm run build` from `docs/` to check the production build. Vercel builds the static pages into `dist/`.
 
+The build generates `/llms.txt`, `/llms-full.txt`, and a `.md` URL for each published Markdown guide. Edit the guide itself to update both versions.
+
 The homepage demo uses the browser SDK staged in `docs/public/demo/bminhtml/`. Regenerate these files after changing the Blood minifier or JavaScript binding. Run this command from the repository root with Blood, Clang and the WASI SDK installed.
 
 ```sh
