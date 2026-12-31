@@ -1,0 +1,53 @@
+---
+import PackageFooter from './PackageFooter.astro';
+import MinifierPlayground from './MinifierPlayground.astro';
+import { docsHref } from '../lib/doc-markdown';
+
+const results = [
+  { name: 'bminhtml', time: 37.2 },
+  { name: 'minify-html', time: 86.8 },
+];
+---
+
+<MinifierPlayground />
+<section class="benchmark-overview" aria-labelledby="benchmark-overview-title">
+  <div>
+    <h2 id="benchmark-overview-title">How fast is bminhtml?</h2>
+    <p>Median time for 4.66 MB of generated HTML, including startup.</p>
+    <a href={docsHref('/bminhtml/benchmarks/')}>See all six tools <span aria-hidden="true">→</span></a>
+  </div>
+  <dl>
+    {results.map(({ name, time }) => (
+      <div>
+        <dt>{name}</dt>
+        <dd>
+          <span class="benchmark-track" aria-hidden="true"><span style={`width: ${time / results[1].time * 100}%`}></span></span>
+          <span>{time} ms</span>
+        </dd>
+      </div>
+    ))}
+  </dl>
+</section>
+<PackageFooter />
+
+<style>
+  .benchmark-overview {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(1rem, 3vw, 3.5rem);
+    align-items: center;
+    padding: clamp(1.8rem, 4vw, 3.5rem) 0;
+  }
+  h2 { margin: 0; font-size: clamp(1.3rem, 2.8vw, 1.9rem); font-weight: 560; letter-spacing: -.045em; line-height: 1.2; }
+  p { margin: .55rem 0; font-size: .9rem; color: var(--sl-color-gray-2); }
+  a { color: var(--bp-accent); font-size: .88rem; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  dl { display: grid; grid-template-columns: auto 1fr; column-gap: .7rem; row-gap: .45rem; margin: 0; font: clamp(.7rem, 1.3vw, .83rem) var(--bp-mono); }
+  dl > div { display: contents; }
+  dd { display: grid; grid-template-columns: minmax(0, 1fr) 5.6em; align-items: center; gap: .65rem; margin: 0; }
+  dd > span:last-child { text-align: right; }
+  .benchmark-track, .benchmark-track span { display: block; height: .35rem; border-radius: .08rem; background: var(--bp-raised); }
+  .benchmark-track span { background: var(--bp-comparator); }
+  dl > div:first-child .benchmark-track span { background: var(--bp-accent); }
+  @media (max-width: 43rem) { .benchmark-overview { grid-template-columns: minmax(0, 1fr); } }
+</style>

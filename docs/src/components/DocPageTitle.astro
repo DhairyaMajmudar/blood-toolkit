@@ -2,10 +2,17 @@
 import PageTitle from '@astrojs/starlight/components/PageTitle.astro';
 import PageActions from './PageActions.astro';
 import QuickstartTabs from './QuickstartTabs.astro';
+import { docsHref } from '../lib/doc-markdown';
 
 const { entry } = Astro.locals.starlightRoute;
 ---
 
+{(entry.id === 'bminhtml' || entry.id.startsWith('bminhtml/')) && (
+  <nav class="doc-breadcrumb" aria-label="Breadcrumb">
+    <span>Docs</span><span aria-hidden="true">/</span>
+    <a href={docsHref('/packages/bminhtml/')}>bminhtml</a>
+  </nav>
+)}
 <div class="doc-heading">
   <PageTitle />
   <PageActions />
@@ -13,6 +20,17 @@ const { entry } = Astro.locals.starlightRoute;
 {entry.id === 'bminhtml' && <QuickstartTabs />}
 
 <style>
+  .doc-breadcrumb {
+    display: flex;
+    gap: .6rem;
+    color: var(--sl-color-gray-2);
+    font-size: .8rem;
+    margin-top: clamp(.65rem, 2.5vw, 1.25rem);
+    margin-bottom: .7rem;
+  }
+
+  .doc-breadcrumb a { color: var(--bp-accent); text-decoration: none; }
+  .doc-breadcrumb a:hover { text-decoration: underline; }
   .doc-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   .doc-heading :global(h1) { margin-top: 0; font-weight: 570; }
 </style>
