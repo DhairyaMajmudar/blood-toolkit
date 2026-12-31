@@ -3,25 +3,14 @@ title: Use bminhtml in your application
 description: Import bminhtml in JavaScript, Rust, or Java, or run the CLI from Go and Python.
 ---
 
-Use the SDK when your application already has HTML in memory. The SDKs run the same Blood minifier as the CLI inside your application process. They accept strings or raw bytes up to 64 MiB. For a Blood project, see the [Blood library quickstart](/bminhtml/#use-the-blood-library).
-
-## Build the SDKs
-
-Build from the repository checkout with Blood 0.0.28, Python 3.9+, Clang with Wasm support, WASI SDK, Rust, and JDK 17+. Point `JAVA_HOME` to the JDK and run the build from the repository root.
-
-```sh
-python3 bindings/build.py --wasi-sdk /path/to/wasi-sdk --jdk "$JAVA_HOME"
-```
-
-This creates the SDK projects in `dist/sdk/`. Registry publication is pending. The native Rust and Java packages contain binaries for the build host. The packaged imports have been verified on Apple Silicon macOS.
+An SDK is a package you can call from your own code. Use it if your program has the HTML as text or bytes. It runs the same Blood minifier as the command-line tool, directly inside your program. Each call can handle up to 64 MiB of HTML. If your project is written in Blood, follow the [Blood library quickstart](/bminhtml/#use-the-blood-library).
 
 ## Node.js and TypeScript
 
-Pack the staged npm project and install the tarball in your application.
+With Node.js 18 or later, install [bminhtml from npm](https://www.npmjs.com/package/bminhtml). Use `minify` for text or `minifyBytes` if your application works with bytes.
 
 ```sh
-npm pack --pack-destination dist/sdk ./dist/sdk/js
-npm install /path/to/bminhtml/dist/sdk/bminhtml-0.1.0.tgz
+npm install bminhtml
 ```
 
 ```ts
@@ -31,9 +20,19 @@ const html = minify("<p   class=note>Hello</p>");
 const bytes = minifyBytes(new TextEncoder().encode(html));
 ```
 
+## Build the SDKs
+
+Build the SDKs locally for Deno, browsers, Rust, and Java. Install Blood 0.0.28, Python 3.9 or later, Clang with WebAssembly support, the WASI SDK, Rust, and JDK 17 or later. Set `JAVA_HOME` to your JDK folder and run this command from the repository root.
+
+```sh
+python3 bindings/build.py --wasi-sdk /path/to/wasi-sdk --jdk "$JAVA_HOME"
+```
+
+The command puts the SDK projects in `dist/sdk/`. The Rust and Java packages contain code built for the operating system and CPU of the machine that ran the build. We tested importing the packaged SDKs on a Mac with Apple Silicon.
+
 ## Deno
 
-Import the staged ES module. Run this example from a source file in the bminhtml checkout root.
+Import the JavaScript module from `dist/sdk/js/`. Put the example below in a file at the top level of your local bminhtml repository so the import points to the right place.
 
 ```ts
 import { minify } from "./dist/sdk/js/index.js";
@@ -43,7 +42,7 @@ console.log(minify("<p   class=note>Hello</p>"));
 
 ## Browsers
 
-Serve `index.js` and `wasm.js` from `dist/sdk/js/` alongside your page and load the module.
+Make both `index.js` and `wasm.js` from `dist/sdk/js/` available next to your web page. Use a module script to import and call the minifier.
 
 ```html
 <script type="module">
@@ -53,11 +52,11 @@ Serve `index.js` and `wasm.js` from `dist/sdk/js/` alongside your page and load 
 </script>
 ```
 
-The Node.js, Deno, and browser modules initialize WebAssembly on the first call. You can call `init()` during startup to initialize it ahead of time.
+In Node.js, Deno, and browsers, the first call loads and sets up WebAssembly. If you want that to happen earlier, call `init()` when your application starts.
 
 ## Rust
 
-Add the staged crate to your application's `Cargo.toml`.
+Add the Rust package from your build to your application's `Cargo.toml`. Set the path to the `dist/sdk/rust/` folder on your machine.
 
 ```toml
 [dependencies]
@@ -70,7 +69,7 @@ let html = bminhtml::minify("<p   class=note>Hello</p>")?;
 
 ## Java
 
-Install the JAR into your local Maven repository.
+Run this command to install the JAR file from your build. Maven will then be able to find it on your machine.
 
 ```sh
 mvn -f dist/sdk/java/pom.xml install
@@ -85,11 +84,11 @@ import io.github.dhairyamajmudar.bminhtml.Bminhtml;
 String html = Bminhtml.minify("<p   class=note>Hello</p>");
 ```
 
-On JDKs that require native access flags, use `--enable-native-access=ALL-UNNAMED` when running on the classpath.
+Some JDK versions require permission to run the native part of the Java package. If yours does and you run the program on the classpath, add `--enable-native-access=ALL-UNNAMED` to the command that starts Java.
 
 ## Run the CLI from your application
 
-Build the [CLI](/bminhtml/#install-the-cli) for your host OS and architecture. Pass HTML to stdin and read the result from stdout. Check the exit status before using the output. Each invocation starts a child process.
+Install `bminhtml` on your PATH using the [CLI reference](/bminhtml/cli/#from-any-directory). In these macOS and Linux examples, your program starts the command, sends the HTML through stdin, and reads the result from stdout. Check that the command succeeded before using any output.
 
 ### Go
 
@@ -101,7 +100,7 @@ import (
 )
 
 func run(input []byte) ([]byte, error) {
-    cmd := exec.Command("./bminhtml")
+    cmd := exec.Command("bminhtml")
     cmd.Stdin = bytes.NewReader(input)
     cmd.Stderr = os.Stderr
     return cmd.Output()
@@ -114,7 +113,7 @@ func run(input []byte) ([]byte, error) {
 import { spawnSync } from "node:child_process";
 
 function run(input: Uint8Array): Buffer {
-  const result = spawnSync("./bminhtml", [], { input, maxBuffer: 64 * 1024 * 1024 });
+  const result = spawnSync("bminhtml", [], { input, maxBuffer: 64 * 1024 * 1024 });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(result.stderr.toString());
   return result.stdout;
@@ -127,5 +126,5 @@ function run(input: Uint8Array): Buffer {
 from subprocess import run
 
 def transform(data: bytes) -> bytes:
-    return run(["./bminhtml"], input=data, capture_output=True, check=True).stdout
+    return run(["bminhtml"], input=data, capture_output=True, check=True).stdout
 ```
