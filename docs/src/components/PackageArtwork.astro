@@ -1,0 +1,34 @@
+---
+import { getImage } from 'astro:assets';
+import collectionDark from '../assets/package-collection-dark.webp';
+import collectionLight from '../assets/package-collection-light.webp';
+import minifierDark from '../assets/bminhtml-dark.webp';
+import minifierLight from '../assets/bminhtml-light.webp';
+
+const { kind, thumbnail = false } = Astro.props as {
+  kind: 'collection' | 'bminhtml';
+  thumbnail?: boolean;
+};
+const sources = kind === 'collection' ? [collectionDark, collectionLight] : [minifierDark, minifierLight];
+const [dark, light] = await Promise.all(sources.map((src) =>
+  getImage({ src, width: thumbnail ? 220 : 1000, format: 'webp', quality: 82 }),
+));
+---
+
+<div
+  class="package-art"
+  aria-hidden="true"
+  style={`--art-dark: url("${dark.src}"); --art-light: url("${light.src}");`}
+/>
+
+<style>
+  .package-art {
+    width: 100%;
+    aspect-ratio: 1.07;
+    background: var(--art-dark) center / contain no-repeat;
+  }
+
+  :global([data-theme='light']) .package-art {
+    background-image: var(--art-light);
+  }
+</style>

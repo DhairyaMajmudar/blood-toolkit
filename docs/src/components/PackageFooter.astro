@@ -1,0 +1,28 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+---
+
+<div class="package-footer">
+  <a class="credit" href="https://github.com/DhairyaMajmudar">Created by <strong>Dhairya Majmudar</strong></a>
+  <a href="https://github.com/DhairyaMajmudar/bminhtml/blob/main/CONTRIBUTING.md">Contribute <span aria-hidden="true">↗</span></a>
+  <a href="https://github.com/DhairyaMajmudar/bminhtml">GitHub <span aria-hidden="true">↗</span></a>
+  <a class="sponsor" href="https://github.com/sponsors/DhairyaMajmudar"><Icon name="heart" /> Sponsor</a>
+</div>
+
+<style>
+  .package-footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .7rem 1.25rem;
+    border-top: 1px solid var(--bp-border);
+    padding: 1.15rem 0;
+    font-size: .79rem;
+  }
+  .package-footer a { color: var(--sl-color-gray-2); text-decoration: none; }
+  .package-footer strong { color: var(--sl-color-white); font-weight: 550; }
+  .package-footer a:hover { color: var(--sl-color-white); }
+  .credit { margin-inline-end: auto; }
+  .package-footer .sponsor { display: inline-flex; align-items: center; gap: .35rem; color: var(--bp-accent); }
+  @media (max-width: 42rem) { .credit { flex-basis: 100%; } }
+</style>
