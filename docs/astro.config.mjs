@@ -6,6 +6,7 @@ const repository = 'https://github.com/DhairyaMajmudar/bminhtml';
 
 export default defineConfig({
   output: 'static',
+  vite: { worker: { format: 'es' } },
   site: productionDomain ? `https://${productionDomain}` : undefined,
   redirects: {
     '/benchmarks': '/bminhtml/benchmarks/',
@@ -32,6 +33,12 @@ export default defineConfig({
             { label: 'Quickstart', slug: 'bminhtml' },
             { label: 'CLI reference', slug: 'bminhtml/cli' },
             { label: 'Use from code', slug: 'bminhtml/interop' },
+          ],
+        },
+        {
+          label: 'Evaluate',
+          items: [
+            { label: 'Compare minifiers', slug: 'bminhtml/compare' },
             { label: 'Benchmarks', slug: 'bminhtml/benchmarks' },
           ],
         },
