@@ -12,6 +12,14 @@ equal(minify(input), expected);
 init();
 equal(minifyBytes(encoder.encode(input)).toString(), encoder.encode(expected).toString());
 equal(minifyBytes(new Uint8Array([0xff, 0x00])).toString(), "255,0");
+for (const input of [new Int8Array([1]), { [Symbol.toStringTag]: "Uint8Array" }]) {
+  try {
+    minifyBytes(input);
+    throw new Error("Accepted a value that was not a Uint8Array");
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+  }
+}
 equal(minify("<!-- skip -->"), "");
 equal(minify(""), "");
 try {

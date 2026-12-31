@@ -4,6 +4,11 @@ import wasmBase64 from "./wasm.js";
 let engine;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { ignoreBOM: true });
+// The intrinsic getter reads the typed array's actual kind across realms.
+const typedArrayKind = Object.getOwnPropertyDescriptor(
+  Object.getPrototypeOf(Uint8Array.prototype),
+  Symbol.toStringTag,
+).get;
 
 /** Initialize WebAssembly ahead of the first call, if desired. */
 export function init() {
@@ -16,7 +21,7 @@ export function init() {
 
 /** Minify raw HTML bytes. The returned bytes have their own storage. */
 export function minifyBytes(input) {
-  if (!(input instanceof Uint8Array)) throw new TypeError("Expected a Uint8Array");
+  if (typedArrayKind.call(input) !== "Uint8Array") throw new TypeError("Expected a Uint8Array");
   const length = input.byteLength;
   if (length > 64 * 1024 * 1024) throw new RangeError("HTML exceeds 64 MiB");
   if (length === 0) return new Uint8Array();
