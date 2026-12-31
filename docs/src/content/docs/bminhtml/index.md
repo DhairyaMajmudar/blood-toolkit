@@ -1,27 +1,55 @@
 ---
-title: bminhtml quickstart
-description: Build and use bminhtml, an HTML minifier written in Blood.
+title: Quickstart
+description: Run bminhtml from the terminal, call it from code, or try it in your browser.
 ---
 
-bminhtml is an HTML minifier for generated pages, written in Blood. It compacts tag markup and removes ordinary comments between tags while preserving text, quoted attributes, and inline code. When it encounters foreign or ambiguous markup, it preserves the rest of the input.
+Minify your first page with bminhtml. Use the terminal, import it in your app, or [try it in the playground](/packages/bminhtml/#playground).
+
+- [Run the CLI](#install-the-cli) to minify a file from your terminal or build script.
+- [Use it from code](#use-it-from-code) to call bminhtml from Blood or another language.
+- [Try it in your browser](#try-it-in-your-browser) to compare bminhtml with minify-html without installing anything.
 
 ## Install the CLI
 
-Install [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28), then build from source.
+With Node.js 18 or later, try [bminhtml from npm](https://www.npmjs.com/package/bminhtml) on a short sample.
 
 ```sh
-git clone https://github.com/DhairyaMajmudar/bminhtml.git
-cd bminhtml
-blood build bminhtml_cli.main -o bminhtml
+printf '%s' '<main   class=card>Hi</main><!-- build -->' | npx bminhtml
 ```
 
-The CLI reads up to 64 MiB of HTML from stdin and writes the result to stdout.
+You should see this output.
+
+```html
+<main class=card>Hi</main>
+```
+
+To minify a file, send the output to a new file.
 
 ```sh
-./bminhtml < page.html > page.min.html
+npx bminhtml < page.html > page.min.html
 ```
 
-## Use the Blood library
+See the [CLI reference](/bminhtml/cli/) for project and global installs, flags, and exit codes.
+
+## Use it from code
+
+With Node.js 18 or later, install [bminhtml from npm](https://www.npmjs.com/package/bminhtml).
+
+```sh
+npm install bminhtml
+```
+
+```js
+import { minify } from "bminhtml";
+
+console.log(minify('<main   class=card>Hi</main><!-- build -->'));
+```
+
+You should see `<main class=card>Hi</main>`.
+
+### Use the Blood library
+
+Add version `v0.1.0` to your Blood project with this command.
 
 ```sh
 blood pkg add https://github.com/DhairyaMajmudar/bminhtml.git --tag v0.1.0
@@ -32,12 +60,30 @@ let compact = bminhtml.minify(b"<b   class=tag>Hi</b>")
 assert compact.view_of().eq(b"<b class=tag>Hi</b>")
 ```
 
-The library accepts a byte slice and returns `std.bytes.Bytes` with zero host capabilities.
+Pass your HTML to the library as bytes. It returns the smaller HTML as a `std.bytes.Bytes` value. Your program can use the library without giving it permission to read files or use the network.
 
-## Use an SDK or call the CLI from another language
+### Use bminhtml from another language
 
-Import bminhtml into Node.js, TypeScript, Deno, a browser, Rust, or Java. Go and Python applications can call the CLI. The [language integration guide](/bminhtml/interop/) shows how to build the SDKs and use each interface.
+Use a bminhtml package (SDK) to call the minifier from Node.js, TypeScript, Deno, a browser, Rust, or Java. In Go and Python, run the command-line tool from your program. The [language integration guide](/bminhtml/interop/) shows how to build the packages and gives an example for each language.
+
+## Try it in your browser
+
+Open the [browser comparison](/bminhtml/compare/). Run the sample or paste HTML from your own build. You can see what each tool changes and how many bytes each one saves.
+
+## Migrating from minify-html?
+
+The [migration guide](/bminhtml/migrate/) shows how to compare your existing output, update one build command, and check your pages before you switch.
+
+## What bminhtml changes
+
+bminhtml removes extra spaces inside tags and ordinary comments between tags. It keeps the text people see, the values inside quotes, and any CSS or JavaScript inside the page. If it reaches SVG, MathML, or a part of the HTML it cannot read reliably, it copies that part and the rest of the file as they are.
+
+Knockout uses some HTML comments as instructions. bminhtml keeps those comments. If another template system uses comments to control how your page works, check a few built pages and run your usual tests before turning on bminhtml.
+
+## HTML from users
+
+Minifying HTML only makes it smaller. bminhtml does not scan for security threats or remove dangerous code. It can leave scripts, event handlers, and unsafe links in the output. If you need to show HTML that a user supplied, use a maintained HTML sanitizer such as DOMPurify on the final HTML before you display it. [OWASP guidance on cleaning user-supplied HTML](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#html-sanitization)
 
 ## Contribute
 
-Read the [contributor guide](https://github.com/DhairyaMajmudar/bminhtml/blob/main/CONTRIBUTING.md) or open a [GitHub issue](https://github.com/DhairyaMajmudar/bminhtml/issues) with a small HTML example. bminhtml is available under the [MIT license](https://github.com/DhairyaMajmudar/bminhtml/blob/main/LICENSE).
+To help with the project, start with the [contributor guide](https://github.com/DhairyaMajmudar/bminhtml/blob/main/CONTRIBUTING.md). If something goes wrong, open a [GitHub issue](https://github.com/DhairyaMajmudar/bminhtml/issues) and include a small piece of HTML that shows the problem. You can use and share bminhtml under the [MIT license](https://github.com/DhairyaMajmudar/bminhtml/blob/main/LICENSE).

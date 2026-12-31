@@ -1,0 +1,96 @@
+<div class="quickstart-tabs" data-quickstart-tabs hidden>
+  <div role="tablist" aria-label="Quickstart language">
+    <button type="button" role="tab" id="quickstart-cli" aria-controls="quickstart-cli-panel">CLI</button>
+    <button type="button" role="tab" id="quickstart-node" aria-controls="quickstart-node-panel">Node.js</button>
+    <button type="button" role="tab" id="quickstart-blood" aria-controls="quickstart-blood-panel">Blood</button>
+  </div>
+</div>
+
+<script>
+  const navigation = document.querySelector<HTMLElement>('[data-quickstart-tabs]');
+  if (navigation) {
+    const ids = ['install-the-cli', 'use-it-from-code', 'use-the-blood-library', 'use-bminhtml-from-another-language'];
+    const boundaries = ids.map((id) => {
+      const heading = document.getElementById(id);
+      return heading?.closest('.sl-heading-wrapper') ?? heading;
+    });
+    const parent = boundaries[0]?.parentElement;
+    if (parent && boundaries.every((heading) => heading?.parentElement === parent)) {
+      const tabs = Array.from(navigation.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+      parent.insertBefore(navigation, boundaries[0]!);
+      const panels = tabs.map((tab, index) => {
+        const panel = document.createElement('section');
+        panel.id = tab.getAttribute('aria-controls')!;
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', tab.id);
+        panel.tabIndex = 0;
+
+        let node: ChildNode | null = boundaries[index]!;
+        parent.insertBefore(panel, node);
+        while (node && node !== boundaries[index + 1]) {
+          const next: ChildNode | null = node.nextSibling;
+          panel.append(node);
+          node = next;
+        }
+        return panel;
+      });
+
+      function select(index: number, focus = false) {
+        tabs.forEach((tab, current) => {
+          tab.setAttribute('aria-selected', String(index === current));
+          tab.tabIndex = index === current ? 0 : -1;
+          panels[current].hidden = index !== current;
+        });
+        if (focus) tabs[index].focus();
+      }
+
+      function followHash() {
+        const target = document.getElementById(location.hash.slice(1));
+        const index = panels.findIndex((panel) => target && panel.contains(target));
+        if (index === -1) return;
+        select(index);
+        target?.scrollIntoView();
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => select(index));
+        tab.addEventListener('keydown', (event) => {
+          const next = {
+            ArrowLeft: (index + tabs.length - 1) % tabs.length,
+            ArrowRight: (index + 1) % tabs.length,
+            Home: 0,
+            End: tabs.length - 1,
+          }[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          select(next, true);
+        });
+      });
+
+      navigation.hidden = false;
+      select(0);
+      followHash();
+      window.addEventListener('hashchange', followHash);
+      // Clicking an already selected anchor still needs to reveal its panel.
+      document.addEventListener('click', (event) => {
+        if (event.target instanceof Element && event.target.closest('a')?.hash === location.hash) followHash();
+      });
+    }
+  }
+</script>
+
+<style>
+  .quickstart-tabs { border-bottom: 1px solid var(--bp-border); }
+  [role='tablist'] { display: flex; gap: 1.35rem; }
+  button {
+    position: relative;
+    color: var(--sl-color-gray-2);
+    background: transparent;
+    border: 0;
+    padding: .7rem 0;
+    font: 500 .88rem var(--sl-font-system);
+    cursor: pointer;
+  }
+  button[aria-selected='true'] { color: var(--sl-color-white); }
+  button[aria-selected='true']::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--bp-accent); }
+</style>
