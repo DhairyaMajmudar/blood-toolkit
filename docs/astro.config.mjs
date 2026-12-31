@@ -23,6 +23,9 @@ export default defineConfig({
       components: {
         Hero: './src/components/HomeHero.astro',
         PageTitle: './src/components/DocPageTitle.astro',
+        ...(process.env.VERCEL_ENV === 'production' && {
+          Footer: './src/components/AnalyticsFooter.astro',
+        }),
       },
       routeMiddleware: './src/docs-metadata.ts',
       sidebar: [

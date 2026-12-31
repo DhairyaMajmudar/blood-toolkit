@@ -38,6 +38,8 @@ python3 bindings/build.py --docs-demo --wasi-sdk /path/to/wasi-sdk
 
 Import the GitHub repository in Vercel and set the **Root Directory** to `docs`. Use the **Astro** framework preset and Node.js **24.x**. Keep the preset build and output settings. See [Astro on Vercel](https://docs.astro.build/en/guides/deploy/vercel/).
 
+Enable **Analytics** in the Vercel project dashboard, then deploy to production. Keep Vercel's system environment variables enabled. The analytics component is included in Vercel production builds. The dashboard shows visitors, page views, referrers, and countries. See [Vercel Web Analytics setup](https://vercel.com/docs/analytics/quickstart).
+
 ## Release
 
 The package version is in `package.blood` and the compiler version is in `workspace.blood`. Tag the release commit so consumers can pin it with `blood pkg add`.
