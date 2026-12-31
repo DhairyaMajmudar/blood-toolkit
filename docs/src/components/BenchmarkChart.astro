@@ -1,0 +1,61 @@
+<section data-benchmark-chart hidden aria-label="Median benchmark times">
+  <div class="benchmark-sizes" role="group" aria-label="Benchmark input">
+    <button type="button" data-column="3" aria-pressed="true">4.66 MB</button>
+    <button type="button" data-column="1" aria-pressed="false">2.2 KB</button>
+  </div>
+  <dl class="bench-plot" aria-live="polite"></dl>
+</section>
+
+<script>
+  const chart = document.querySelector<HTMLElement>('[data-benchmark-chart]');
+  const heading = document.getElementById('results');
+  const tables = [...document.querySelectorAll<HTMLTableElement>('.sl-markdown-content table')];
+  const table = tables.find((candidate) =>
+    heading && heading.compareDocumentPosition(candidate) & Node.DOCUMENT_POSITION_FOLLOWING);
+  if (chart && heading && table?.tBodies[0]?.rows.length) {
+    const plot = chart.querySelector('dl')!;
+    const buttons = chart.querySelectorAll<HTMLButtonElement>('[data-column]');
+    const rows = Array.from(table.tBodies[0].rows);
+    function draw(column: number) {
+      const results = rows.map((row) => ({
+        name: row.cells[0]?.textContent?.trim() ?? '',
+        time: Number.parseFloat(row.cells[column]?.textContent ?? ''),
+      })).filter(({ time }) => Number.isFinite(time)).sort((left, right) => left.time - right.time);
+      const max = Math.max(...results.map(({ time }) => time));
+      plot.replaceChildren(...results.flatMap(({ name, time }) => {
+        const label = document.createElement('dt');
+        label.textContent = name;
+        const item = document.createElement('dd');
+        const track = document.createElement('span');
+        track.className = 'bench-track';
+        track.setAttribute('aria-hidden', 'true');
+        const bar = document.createElement('span');
+        bar.style.width = `${time / max * 100}%`;
+        bar.classList.toggle('bench-primary', name === 'bminhtml');
+        track.append(bar);
+        const value = document.createElement('span');
+        value.textContent = `${time.toFixed(1)} ms`;
+        item.append(track, value);
+        return [label, item];
+      }));
+      for (const button of buttons) button.setAttribute('aria-pressed', String(Number(button.dataset.column) === column));
+    }
+    const section = heading.closest('.sl-heading-wrapper') ?? heading;
+    section.insertAdjacentElement('afterend', chart);
+    for (const button of buttons) button.addEventListener('click', () => draw(Number(button.dataset.column)));
+    draw(3);
+    chart.hidden = false;
+  }
+</script>
+
+<style>
+  .benchmark-sizes { display: flex; gap: 1rem; border-bottom: 1px solid var(--bp-border); }
+  button { padding: .65rem 0; border: 0; border-bottom: 2px solid transparent; color: var(--sl-color-gray-2); background: transparent; font: .9rem var(--sl-font-system); cursor: pointer; }
+  button[aria-pressed='true'] { color: var(--sl-color-white); border-color: var(--bp-accent); }
+  .bench-plot { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .5rem .6rem; margin: 1.1rem 0; padding-inline: 0; font: clamp(.68rem, 1.6vw, .83rem) var(--bp-mono); }
+  .bench-plot :global(dd) { display: grid; grid-template-columns: minmax(0, 1fr) 6.5em; align-items: center; gap: .5rem; margin: 0; }
+  .bench-plot :global(dd span:last-child) { text-align: end; }
+  .bench-plot :global(.bench-track), .bench-plot :global(.bench-track > span) { display: block; height: .35rem; border-radius: .1rem; background: var(--bp-raised); }
+  .bench-plot :global(.bench-track > span) { background: var(--bp-comparator); }
+  .bench-plot :global(.bench-track > .bench-primary) { background: var(--bp-accent); }
+</style>
