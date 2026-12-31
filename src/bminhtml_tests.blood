@@ -14,3 +14,16 @@ test "comments separating text cannot create new entities" {
     let output = minify(b"<p>&am<!-- note -->p;</p>")
     assert output.view_of().eq(b"<p>&am<!-- note -->p;</p>")
 }
+
+test "a misplaced quote cannot pull visible text into a tag" {
+    let input = b"<pre data=x'y>it'   has   spaces <b>Hi</b></pre>"
+    assert minify(input).view_of().eq(input)
+    let after_equals = b"<pre data=x='y>it'   has   spaces <b>Hi</b></pre>"
+    assert minify(after_equals).view_of().eq(after_equals)
+}
+
+test "preserve quoted values and compact markup around them" {
+    let input = b"<!DOCTYPE html SYSTEM 'about:legacy-compat'><my-card   title = 'a > b'   data-id=2/>"
+    let expected = b"<!DOCTYPE html SYSTEM 'about:legacy-compat'><my-card title = 'a > b' data-id=2/>"
+    assert minify(input).view_of().eq(expected)
+}
