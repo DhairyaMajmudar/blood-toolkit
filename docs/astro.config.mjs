@@ -22,6 +22,7 @@ export default defineConfig({
       customCss: ['./src/styles/theme.css'],
       components: {
         Hero: './src/components/HomeHero.astro',
+        Header: './src/components/PackageHeader.astro',
         PageTitle: './src/components/DocPageTitle.astro',
         ...(process.env.VERCEL_ENV === 'production' && {
           Footer: './src/components/AnalyticsFooter.astro',
@@ -29,7 +30,6 @@ export default defineConfig({
       },
       routeMiddleware: './src/docs-metadata.ts',
       sidebar: [
-        { label: 'Packages', link: '/' },
         {
           label: 'bminhtml',
           items: [
@@ -44,6 +44,13 @@ export default defineConfig({
             { label: 'Compare minifiers', slug: 'bminhtml/compare' },
             { label: 'Migration guide', slug: 'bminhtml/migrate' },
             { label: 'Benchmarks', slug: 'bminhtml/benchmarks' },
+          ],
+        },
+        {
+          label: 'Community',
+          items: [
+            { label: 'Contribute', link: `${repository}/blob/main/CONTRIBUTING.md` },
+            { label: 'Report an issue', link: `${repository}/issues` },
           ],
         },
       ],

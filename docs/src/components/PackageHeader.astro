@@ -1,0 +1,56 @@
+---
+import Search from '@astrojs/starlight/components/Search.astro';
+import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import { docsHref } from '../lib/doc-markdown';
+
+const { entry, hasSidebar } = Astro.locals.starlightRoute;
+const isCollection = entry.id === '';
+const isSplash = entry.data.template === 'splash';
+---
+
+<div class:list={['package-header', { 'package-header-docs': hasSidebar }]}>
+  <SiteTitle />
+  <div class="header-links">
+    <nav aria-label="Main navigation">
+      {isCollection ? (
+        <a class="wider-link" href="#packages">Packages</a>
+      ) : (
+        <>
+          <a class="wider-link" href={docsHref('/#packages')}>Packages</a>
+          <a class="wider-link" href={docsHref('/bminhtml/compare/')}>Compare</a>
+          <a class="wider-link" href={docsHref('/bminhtml/benchmarks/')}>Benchmarks</a>
+        </>
+      )}
+      <a href={docsHref('/bminhtml/')}>Docs</a>
+      <a class="wider-link" href="https://github.com/DhairyaMajmudar/bminhtml">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+    {!isSplash && <Search />}
+    <ThemeSelect />
+  </div>
+</div>
+
+<style>
+  .package-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .65rem;
+    height: 100%;
+    max-width: var(--bp-site-width);
+    margin-inline: auto;
+  }
+  .header-links, nav { display: flex; align-items: center; gap: clamp(.9rem, 2.5vw, 2rem); }
+  .header-links a { color: var(--sl-color-gray-2); text-decoration: none; font-size: .875rem; }
+  .header-links a:hover { color: var(--sl-color-white); }
+  .header-links :global(starlight-theme-select label) { position: relative; color: var(--sl-color-gray-2); }
+  .header-links :global(starlight-theme-select select) { width: 2rem; height: 2.5rem; color: transparent; padding: 0; }
+  .header-links :global(starlight-theme-select .label-icon) { inset-inline-start: .4rem; }
+  .header-links :global(starlight-theme-select .caret) { display: none; }
+  @media (max-width: 55rem) { .header-links .wider-link { display: none; } }
+  @media (max-width: 49.99rem) {
+    .package-header-docs { padding-inline-end: calc(var(--sl-menu-button-size) + .6rem); }
+    .package-header-docs nav { display: none; }
+    .header-links { gap: .55rem; }
+  }
+</style>
