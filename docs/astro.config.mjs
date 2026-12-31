@@ -19,7 +19,10 @@ export default defineConfig({
       social: [{ icon: 'github', label: 'GitHub', href: repository }],
       editLink: { baseUrl: `${repository}/edit/main/docs/` },
       customCss: ['./src/styles/theme.css'],
-      components: { Hero: './src/components/HomeHero.astro' },
+      components: {
+        Hero: './src/components/HomeHero.astro',
+        PageTitle: './src/components/DocPageTitle.astro',
+      },
       routeMiddleware: './src/docs-metadata.ts',
       sidebar: [
         { label: 'Packages', link: '/' },

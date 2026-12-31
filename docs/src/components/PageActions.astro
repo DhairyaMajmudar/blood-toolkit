@@ -1,0 +1,237 @@
+---
+import { docsHref, isMarkdownDoc } from '../lib/doc-markdown';
+
+const { entry } = Astro.locals.starlightRoute;
+const index = docsHref('/llms.txt', Astro.site);
+const page = isMarkdownDoc(entry) ? docsHref(`/${entry.id}.md`) : Astro.url.pathname;
+---
+
+<div class="agent-prompt" data-current-page={Astro.site ? new URL(page, Astro.site).href : page} data-pagefind-ignore hidden>
+  <button class="agent-copy" type="button" aria-label="Copy agent prompt" data-copy-agent-prompt={index}>
+    <span class="agent-icon" aria-hidden="true">
+      <span class="robot-antenna"></span>
+      <span class="robot-head"></span>
+      <span class="copy-badge"><span class="pages"></span><span class="check"></span></span>
+    </span>
+  </button>
+  <span class="agent-tooltip" aria-hidden="true">Copy agent prompt</span>
+  <span class="sr-only" role="status"></span>
+</div>
+
+<script>
+  for (const actions of document.querySelectorAll<HTMLElement>('.agent-prompt')) {
+    const button = actions.querySelector<HTMLButtonElement>('[data-copy-agent-prompt]');
+    const tooltip = actions.querySelector('.agent-tooltip');
+    const status = actions.querySelector('[role="status"]');
+    const index = button?.dataset.copyAgentPrompt;
+    if (!button || !tooltip || !status || !index || !navigator.clipboard?.writeText) continue;
+
+    const page = new URL(actions.dataset.currentPage ?? location.pathname, location.href);
+    const docs = new URL(index, location.href);
+    const prompt = `Help me use bminhtml in my project. Start with ${page.href} and use the docs index at ${docs.href} to find the guide for my language. Follow the current setup steps and documented API. Show a small working example, explain how to check the result, and link to the guides you used.`;
+    let reset: number | undefined;
+
+    actions.hidden = false;
+    button.addEventListener('click', async () => {
+      if (button.getAttribute('aria-disabled') === 'true') return;
+      button.setAttribute('aria-disabled', 'true');
+      window.clearTimeout(reset);
+      status.textContent = '';
+      delete actions.dataset.copyState;
+
+      try {
+        await navigator.clipboard.writeText(prompt);
+        actions.dataset.copyState = 'copied';
+        tooltip.textContent = 'Prompt copied';
+        status.textContent = 'Agent prompt copied';
+      } catch {
+        actions.dataset.copyState = 'failed';
+        tooltip.textContent = 'Could not copy. Try again.';
+        status.textContent = 'Could not copy the prompt. Try again.';
+      } finally {
+        button.removeAttribute('aria-disabled');
+        reset = window.setTimeout(() => {
+          delete actions.dataset.copyState;
+          tooltip.textContent = 'Copy agent prompt';
+        }, 2200);
+      }
+    });
+  }
+</script>
+
+<style>
+  .agent-prompt {
+    position: relative;
+    flex: none;
+  }
+
+  .agent-copy {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    box-sizing: border-box;
+    padding: 0;
+    border: 1px solid var(--bp-signal-border);
+    border-radius: 11px;
+    background: var(--bp-tint);
+    color: var(--sl-color-accent-high);
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, translate 160ms ease, box-shadow 180ms ease;
+  }
+
+  .agent-copy:is(:hover, :focus-visible) {
+    background: var(--sl-color-accent-low);
+    border-color: currentColor;
+    box-shadow: 0 3px 12px color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  .agent-copy:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .agent-copy:active { translate: 0 1px; }
+
+  .agent-icon {
+    position: relative;
+    width: 29px;
+    height: 28px;
+  }
+
+  .robot-head {
+    position: absolute;
+    left: 2px;
+    top: 9px;
+    width: 20px;
+    height: 15px;
+    border: 1.5px solid currentColor;
+    border-radius: 5px;
+  }
+
+  .robot-head::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 5px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 6px 0 currentColor;
+  }
+
+  .robot-head::after {
+    content: '';
+    position: absolute;
+    left: -4px;
+    top: 4px;
+    width: 2px;
+    height: 5px;
+    border-radius: 2px 0 0 2px;
+    background: currentColor;
+    box-shadow: 21px 0 currentColor;
+  }
+
+  .robot-antenna {
+    position: absolute;
+    left: 11px;
+    top: 5px;
+    width: 1.5px;
+    height: 5px;
+    background: currentColor;
+  }
+
+  .robot-antenna::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: -1.25px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .copy-badge {
+    position: absolute;
+    left: 17px;
+    top: 14px;
+    width: 13px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--bp-tint);
+    transition: background-color 180ms ease;
+  }
+
+  .agent-copy:is(:hover, :focus-visible) .copy-badge { background: var(--sl-color-accent-low); }
+
+  .pages, .check {
+    position: absolute;
+    transition: opacity 160ms ease, translate 190ms ease, scale 190ms ease, clip-path 220ms ease;
+  }
+
+  .pages {
+    bottom: 1px;
+    right: 1px;
+    width: 7px;
+    height: 8px;
+    border: 1px solid currentColor;
+    border-radius: 1.5px;
+  }
+
+  .pages::before {
+    content: '';
+    position: absolute;
+    inset: -4px 2px 2px -4px;
+    border: solid currentColor;
+    border-width: 1px 0 0 1px;
+    border-radius: 1.5px 0 0;
+  }
+
+  .check {
+    bottom: 4px;
+    right: 1px;
+    width: 9px;
+    height: 5px;
+    border: solid currentColor;
+    border-width: 0 0 1.5px 1.5px;
+    rotate: -45deg;
+    opacity: 0;
+    scale: .7;
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .agent-copy:hover .robot-head::before { animation: blink 430ms ease-in-out; }
+  @keyframes blink { 48%, 56% { scale: 1 .2; } }
+
+  [data-copy-state='copied'] .pages { opacity: 0; scale: .7; translate: 0 2px; }
+  [data-copy-state='copied'] .check { opacity: 1; scale: 1; clip-path: inset(0); }
+
+  .agent-tooltip {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: calc(100% + 7px);
+    inset-inline-end: 0;
+    padding: .38rem .55rem;
+    border: 1px solid var(--bp-border);
+    border-radius: 6px;
+    background: var(--bp-panel);
+    color: var(--sl-color-white);
+    font-size: .78rem;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    translate: 0 -3px;
+    transition: opacity 150ms ease, translate 150ms ease;
+  }
+
+  .agent-copy:is(:hover, :focus-visible) + .agent-tooltip,
+  [data-copy-state='failed'] .agent-tooltip { opacity: 1; translate: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .agent-copy, .copy-badge, .pages, .check, .agent-tooltip { transition: none; }
+    .agent-copy:hover .robot-head::before { animation: none; }
+  }
+
+  @media (forced-colors: active) {
+    .agent-icon { color: ButtonText; forced-color-adjust: none; }
+    .copy-badge, .agent-copy:is(:hover, :focus-visible) .copy-badge { background: ButtonFace; }
+  }
+</style>

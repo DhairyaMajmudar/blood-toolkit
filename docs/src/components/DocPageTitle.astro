@@ -1,0 +1,14 @@
+---
+import PageTitle from '@astrojs/starlight/components/PageTitle.astro';
+import PageActions from './PageActions.astro';
+---
+
+<div class="doc-heading">
+  <PageTitle />
+  <PageActions />
+</div>
+
+<style>
+  .doc-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .doc-heading :global(h1) { margin-top: 0; font-weight: 570; }
+</style>
