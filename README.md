@@ -31,5 +31,6 @@ The library accepts a byte slice and returns `std.bytes.Bytes` with zero host ca
 ## Project guides
 
 - [Go, TypeScript, and Python integration](docs/interop.md)
+- [SDK build and packaging guide](bindings/README.md)
 - [Benchmark methodology and results](bench/README.md)
 - [Contributing and checking changes](CONTRIBUTING.md)

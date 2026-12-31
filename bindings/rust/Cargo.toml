@@ -1,0 +1,8 @@
+[package]
+name = "bminhtml"
+version = "0.1.0"
+edition = "2021"
+description = "A small HTML minifier for generated pages, written in Blood"
+license = "MIT"
+repository = "https://github.com/DhairyaMajmudar/bminhtml"
+include = ["build.rs", "src/**", "native/**", "LICENSE", "README.md"]
