@@ -27,3 +27,14 @@ test "preserve quoted values and compact markup around them" {
     let expected = b"<!DOCTYPE html SYSTEM 'about:legacy-compat'><my-card title = 'a > b' data-id=2/>"
     assert minify(input).view_of().eq(expected)
 }
+
+test "Knockout bindings survive ordinary comment removal" {
+    let input = b"<div><!-- note --><!--\tko if: show --><b>Hi</b><!-- /ko --><!-- another note --></div>"
+    let expected = b"<div><!--\tko if: show --><b>Hi</b><!-- /ko --></div>"
+    assert minify(input).view_of().eq(expected)
+}
+
+test "Knockout bindings can use JavaScript whitespace" {
+    let input = b"<!-- ko\xc2\xa0if: show --><b>Hi</b><!-- /ko\x0b--><!-- \xc2\xa0ko if: show --><i>Hi</i><!-- /ko\xc2\xa0-->"
+    assert minify(input).view_of().eq(input)
+}

@@ -89,6 +89,20 @@ priv fn append_tag(input: [u8], start: u64, end: u64, mut output: std.bytes.Byte
     output.push_bytes(input[copy_from..end + 1])
 }
 
+priv fn possible_binding_space(byte: u8) -> bool {
+    // shortcut: Keep uncertain markers with non-ASCII separators; match exact Unicode whitespace if needed.
+    space(byte) || byte == '\x0b' || byte >= 0x80
+}
+
+/// Knockout uses both opening and closing comments as part of its template.
+priv fn knockout_marker(body: [u8]) -> bool {
+    let start: u64 = 0
+    while start < body.len() && possible_binding_space(body[start]) { start += 1 }
+    let word = if start < body.len() && body[start] == '/' { start + 1 } else { start }
+    let end = word + 2
+    end <= body.len() && body[word..end].eq(b"ko") && (end == body.len() || possible_binding_space(body[end]))
+}
+
 /// Find the closing tag for `name` after `start`. Returns the input length if missing.
 priv fn raw_text_end(input: [u8], start: u64, name: str) -> u64 {
     let at = start
@@ -123,7 +137,8 @@ pub fn minify(input: [u8]) -> std.bytes.Bytes {
             // Remove ordinary comments between tags without joining HTML text or entities.
             let left_boundary = at == 0 || input[at - 1] == '>'
             let right_boundary = close + 3 == input.len() || input[close + 3] == '<'
-            if !left_boundary || !right_boundary || close == at + 4 || !space(input[at + 4]) {
+            if !left_boundary || !right_boundary || close == at + 4 || !space(input[at + 4])
+                || knockout_marker(input[at + 4..close]) {
                 output.push_bytes(input[at..close + 3])
             }
             at = close + 3
