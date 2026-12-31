@@ -26,6 +26,12 @@ npm run dev
 
 Run `npm run build` from `docs/` to check the production build. Vercel builds the static pages into `dist/`.
 
+The homepage demo uses the browser SDK staged in `docs/public/demo/bminhtml/`. Regenerate these files after changing the Blood minifier or JavaScript binding. Run this command from the repository root with Blood, Clang and the WASI SDK installed.
+
+```sh
+python3 bindings/build.py --docs-demo --wasi-sdk /path/to/wasi-sdk
+```
+
 ### Vercel setup
 
 Import the GitHub repository in Vercel and set the **Root Directory** to `docs`. Use the **Astro** framework preset and Node.js **24.x**. Keep the preset build and output settings. See [Astro on Vercel](https://docs.astro.build/en/guides/deploy/vercel/).
