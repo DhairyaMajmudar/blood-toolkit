@@ -12,7 +12,6 @@
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.4",
-    "@fontsource-variable/bricolage-grotesque": "6.0.3",
     "@fontsource-variable/geist": "6.0.2",
     "@fontsource-variable/geist-mono": "6.0.2",
     "@minify-html/wasm": "0.18.1",
