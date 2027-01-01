@@ -7,13 +7,10 @@ const output = '<main class=hero><h1 id=title>Hello</h1><p>Built in Blood.</p></
 
 <section id="playground" class="playground" aria-label="HTML playground">
   <div class="playground-toolbar">
-    <div class="playground-tabs" role="group" aria-label="Playground view">
-      <button data-view="edit" aria-pressed="true" disabled>Playground</button>
-      <button data-view="compare" aria-pressed="false" disabled>Compare minifiers</button>
-    </div>
-    <button data-reset disabled><span aria-hidden="true">↺</span> Reset</button>
+    <span class="playground-title">Playground</span>
+    <button type="button" data-reset disabled><span aria-hidden="true">↺</span> Reset</button>
   </div>
-  <div class="playground-panes" data-pane="edit">
+  <div class="playground-panes">
     <div class="playground-pane">
       <div class="pane-label">
         <label for="playground-input">Input HTML</label>
@@ -32,26 +29,14 @@ const output = '<main class=hero><h1 id=title>Hello</h1><p>Built in Blood.</p></
       <pre class="pane-output" aria-label="Minified HTML" tabindex="0" data-output>{output}</pre>
     </div>
   </div>
-  <div class="playground-panes" data-pane="compare" hidden>
-    <div class="playground-pane">
-      <div class="pane-label"><span>bminhtml</span><span data-blood-size></span></div>
-      <pre class="pane-output" aria-label="bminhtml output" tabindex="0" data-blood></pre>
-    </div>
-    <div class="playground-pane">
-      <div class="pane-label"><span>minify-html</span><span data-upstream-size></span></div>
-      <pre class="pane-output" aria-label="minify-html output" tabindex="0" data-upstream></pre>
-    </div>
-  </div>
   <div class="playground-footer">
-    <span class="local-label">Runs in your browser</span>
+    <span role="status" data-copy-status></span>
     <span class="playground-status" role="status" data-status></span>
-    <button type="button" data-edit-input hidden>Edit input</button>
   </div>
   <noscript><p>Enable JavaScript to minify your own HTML.</p></noscript>
 </section>
 
 <script>
-  import type { ComparisonRequest, ComparisonResponse } from '../lib/compare-html.worker';
   import { comparisonInputLimit } from '../lib/comparison-input';
 
   const playground = document.querySelector<HTMLElement>('#playground');
@@ -61,16 +46,12 @@ const output = '<main class=hero><h1 id=title>Hello</h1><p>Built in Blood.</p></
     const sample = input.defaultValue;
     const output = required('[data-output]');
     const status = required('[data-status]');
+    const copyStatus = required('[data-copy-status]');
     const copy = required<HTMLButtonElement>('.pane-copy');
     const reset = required<HTMLButtonElement>('[data-reset]');
-    const editInput = required<HTMLButtonElement>('[data-edit-input]');
-    const panes = playground.querySelectorAll<HTMLElement>('[data-pane]');
-    const tabs = playground.querySelectorAll<HTMLButtonElement>('[data-view]');
     const encoder = new TextEncoder();
     const format = (bytes: number) => `${bytes.toLocaleString()} B`;
-    let view = 'edit';
     let update: number | undefined;
-    let worker: Worker | undefined;
     let minifier: Promise<typeof import('bminhtml/wasm')> | undefined;
 
     function showCode(element: HTMLElement, html: string) {
@@ -111,18 +92,23 @@ const output = '<main class=hero><h1 id=title>Hello</h1><p>Built in Blood.</p></
       }
       try {
         minifier ??= import('bminhtml/wasm');
-        const { minify } = await minifier;
-        if (source !== input.value || view !== 'edit') return;
+        const { init, minify } = await minifier;
+        if (source !== input.value) return;
+        init();
+        const start = performance.now();
         const compact = minify(source, { compact: true });
+        const elapsed = performance.now() - start;
         const length = encoder.encode(compact).length;
         const saved = bytes.length - length;
         showCode(output, compact);
         required('[data-output-size]').textContent = format(length);
         copy.disabled = !compact;
-        status.textContent = saved ? `↓ ${(saved * 100 / bytes.length).toFixed(1)}% smaller · ${format(saved)} saved` : bytes.length ? 'Size unchanged' : '';
+        const savings = saved ? `↓ ${(saved * 100 / bytes.length).toFixed(1)}% smaller · ${format(saved)} saved` : 'Size unchanged';
+        const timing = elapsed < 0.1 ? '<0.1 ms' : `${elapsed.toFixed(2)} ms`;
+        status.textContent = bytes.length ? `${savings} · ${timing}` : '';
       } catch {
         minifier = undefined;
-        status.textContent = 'Could not minify this HTML. Try again.';
+        if (source === input.value) status.textContent = 'Could not minify this HTML. Try again.';
       }
     }
 
@@ -131,62 +117,9 @@ const output = '<main class=hero><h1 id=title>Hello</h1><p>Built in Blood.</p></
       output.textContent = '';
       required('[data-output-size]').textContent = '';
       status.textContent = '';
+      copyStatus.textContent = '';
       copy.disabled = true;
       update = window.setTimeout(minify, 150);
-    }
-
-    function compare() {
-      const bytes = sourceBytes();
-      for (const name of ['blood', 'upstream']) {
-        required(`[data-${name}]`).textContent = '';
-        required(`[data-${name}-size]`).textContent = '';
-      }
-      if (!bytes || !input.value.trim()) {
-        status.textContent = bytes ? 'Enter HTML to compare.' : 'Enter 1 MiB or less of UTF-8 HTML.';
-        return;
-      }
-
-      function finish(message: string) {
-        worker?.terminate();
-        worker = undefined;
-        status.textContent = message;
-      }
-
-      try {
-        worker = new Worker(new URL('../lib/compare-html.worker.ts', import.meta.url), { type: 'module' });
-        status.textContent = 'Comparing…';
-        worker.addEventListener('error', () => finish('Could not load the minifiers. Try again.'), { once: true });
-        worker.addEventListener('message', ({ data }: MessageEvent<ComparisonResponse>) => {
-          if ('error' in data) {
-            finish(data.error);
-            return;
-          }
-          for (const [name, result] of Object.entries({ blood: data.blood, upstream: data.upstream })) {
-            showCode(required(`[data-${name}]`), result.output);
-            required(`[data-${name}-size]`).textContent = format(result.bytes);
-          }
-          finish(data.identical ? 'Identical output' : 'Outputs differ');
-        }, { once: true });
-        worker.postMessage({
-          input: bytes,
-          compactBlood: true,
-          options: { keep_comments: false, keep_closing_tags: false, minify_css: false, minify_js: false },
-        } satisfies ComparisonRequest);
-      } catch {
-        finish('Could not start the comparison. Try again.');
-      }
-    }
-
-    function selectView(next: string) {
-      view = next;
-      worker?.terminate();
-      worker = undefined;
-      window.clearTimeout(update);
-      for (const pane of panes) pane.hidden = pane.dataset.pane !== next;
-      for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.view === next));
-      editInput.hidden = next !== 'compare';
-      if (next === 'compare') compare();
-      else queueMinification();
     }
 
     input.readOnly = false;
@@ -194,30 +127,15 @@ const output = '<main class=hero><h1 id=title>Hello</h1><p>Built in Blood.</p></
     input.addEventListener('input', queueMinification);
     reset.addEventListener('click', () => {
       input.value = sample;
-      selectView(view);
+      queueMinification();
     });
-    editInput.addEventListener('click', () => {
-      selectView('edit');
-      input.focus();
-    });
-    for (const tab of tabs) {
-      tab.disabled = false;
-      tab.addEventListener('click', () => selectView(tab.dataset.view!));
-    }
     copy.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(output.textContent!);
-        status.textContent = 'Minified HTML copied.';
+        copyStatus.textContent = 'Minified HTML copied.';
       } catch {
-        status.textContent = 'Could not copy. You can select the output and copy it.';
+        copyStatus.textContent = 'Could not copy. You can select the output and copy it.';
       }
-    });
-    document.querySelector('[data-open-comparison]')?.addEventListener('click', (event) => {
-      if (!(event instanceof MouseEvent) || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      selectView('compare');
-      required<HTMLButtonElement>('[data-view="compare"]').focus({ preventScroll: true });
-      playground.scrollIntoView({ block: 'start' });
     });
     minify();
   }
@@ -231,27 +149,18 @@ const output = '<main class=hero><h1 id=title>Hello</h1><p>Built in Blood.</p></
     background: var(--bp-panel);
     scroll-margin-top: calc(var(--sl-nav-height) + 1rem);
   }
-  .playground [hidden] { display: none; }
-  .playground-toolbar, .playground-tabs, .pane-label, .playground-footer {
+  .playground-toolbar, .pane-label, .playground-footer {
     display: flex;
     align-items: center;
     gap: .75rem;
   }
   .playground-toolbar, .playground-footer { padding-inline: clamp(.75rem, 2.6vw, 1.65rem); justify-content: space-between; }
   .playground-toolbar { border-bottom: 1px solid var(--bp-border); }
-  .playground-tabs { gap: clamp(.85rem, 2.5vw, 1.9rem); }
+  .playground-title { color: var(--sl-color-white); font-size: .82rem; font-weight: 530; }
   button { color: var(--sl-color-gray-2); border: 0; background: none; padding: 0; cursor: pointer; font: inherit; }
   button:disabled { opacity: .5; cursor: default; }
   button:hover:not(:disabled) { color: var(--sl-color-white); }
-  .playground-toolbar button { padding-block: .85rem; font-size: .82rem; position: relative; }
-  .playground-tabs button[aria-pressed='true'] { color: var(--sl-color-white); }
-  .playground-tabs button[aria-pressed='true']::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 -1px;
-    height: 2px;
-    background: var(--bp-accent);
-  }
+  .playground-toolbar button { padding-block: .85rem; font-size: .82rem; }
   .playground-panes { display: grid; grid-template-columns: 1fr 1fr; background: var(--bp-inset); }
   .playground-pane { min-width: 0; padding: .9rem clamp(.8rem, 2.6vw, 1.65rem) 1rem; }
   .playground-pane + .playground-pane { border-inline-start: 1px solid var(--bp-border); }
@@ -282,8 +191,6 @@ const output = '<main class=hero><h1 id=title>Hello</h1><p>Built in Blood.</p></
     color: var(--sl-color-gray-2);
     font-size: .75rem;
   }
-  .local-label { font: .7rem var(--bp-mono); }
-  .local-label::before { content: ''; display: inline-block; vertical-align: .12rem; width: .36rem; height: .36rem; border-radius: 50%; margin-inline-end: .5rem; background: var(--bp-code-value); }
   .playground-status { color: var(--bp-code-value); font: .74rem var(--bp-mono); }
   noscript p { margin: .6rem 1rem; font-size: .85rem; }
   @media (max-width: 43rem) {

@@ -39,16 +39,16 @@ const packages = [
       <p>Have an idea for a Blood tool? Get in touch.</p>
     </div>
         <div class="contact-links">
-          <a href="https://www.linkedin.com/in/dhairya-majmudar/" aria-label="LinkedIn" title="LinkedIn">
+          <a href="https://www.linkedin.com/in/dhairya-majmudar/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
             <Icon name="linkedin" size="1.2rem" />
           </a>
-          <a href="https://github.com/DhairyaMajmudar" aria-label="GitHub" title="GitHub">
+          <a href="https://github.com/DhairyaMajmudar" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
             <Icon name="github" size="1.2rem" />
           </a>
-          <a href="https://gitlab.com/DhairyaMajmudar" aria-label="GitLab" title="GitLab">
+          <a href="https://gitlab.com/DhairyaMajmudar" target="_blank" rel="noopener noreferrer" aria-label="GitLab" title="GitLab">
             <Icon name="gitlab" size="1.2rem" />
           </a>
-          <a href="https://x.com/majmudar777" aria-label="Twitter" title="Twitter">
+          <a href="https://x.com/majmudar777" target="_blank" rel="noopener noreferrer" aria-label="Twitter" title="Twitter">
             <Icon name="twitter" size="1.2rem" />
           </a>
         </div>
@@ -91,6 +91,9 @@ const packages = [
     .package-row h3 { padding-inline-end: 1.6rem; }
     .waiting { align-self: start; }
     .contact-links { margin-inline-start: -.4rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:has(#packages)) { scroll-behavior: smooth; }
   }
   @media (prefers-reduced-motion: reduce) { .row-arrow { transition: none; } }
 </style>

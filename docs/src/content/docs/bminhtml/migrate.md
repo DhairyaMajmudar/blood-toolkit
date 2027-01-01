@@ -8,7 +8,7 @@ Start with one page your build already generates. Run both minifiers on the same
 ## Compare the same input
 
 1. Save a copy of the generated HTML before minify-html runs. Pick a page with the features your site relies on, such as inline styles, scripts, or template comments.
-2. For a quick check, paste the HTML into the [playground](/packages/bminhtml/#playground) and select **Compare minifiers**. For the migration, run both minifiers locally on the same input with your production settings.
+2. Run both minifiers locally on the same input with your production settings.
 3. Check the output and its size. bminhtml keeps inline CSS and JavaScript as they are. If your current setup shrinks them, the bminhtml output may be larger unless another step in your build already handles them. The [quickstart](/bminhtml/#what-bminhtml-changes) explains what bminhtml removes and what it preserves.
 
 ## Change one build command

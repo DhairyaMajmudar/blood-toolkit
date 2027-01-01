@@ -15,10 +15,11 @@ const [dark, light] = await Promise.all(sources.map((src) =>
   getImage({ src, width: thumbnail ? 220 : 1000, format: 'webp', quality: 82 }),
 ));
 
-const trace = edgeTrace && kind === 'collection' && !thumbnail;
+const trace = edgeTrace && !thumbnail;
+const artwork = sources[0];
 
-// Edge endpoints are measured on the original collection artwork in both themes.
-const traces = [
+// Edge endpoints are measured on each original artwork, which shares geometry across themes.
+const collectionTraces = [
   { delay: 0, points: [[820, 455], [1065, 578], [820, 700], [575, 578], [820, 455]] },
   { delay: 180, points: [[820, 700], [820, 965], [1065, 841], [1065, 578]] },
   { delay: 270, points: [[820, 965], [575, 841], [575, 578]] },
@@ -32,12 +33,22 @@ const traces = [
   { delay: 840, points: [[820, 1289], [575, 1167], [575, 903]] },
 ];
 
+const minifierTraces = [
+  { delay: 0, points: [[712, 185], [681, 192], [228, 419], [217, 433], [227, 446], [682, 679], [713, 688]] },
+  { delay: 0, points: [[712, 185], [743, 192], [1201, 420], [1213, 434], [1201, 448], [743, 679], [713, 688]] },
+  { delay: 300, points: [[389, 556], [228, 636], [218, 649], [228, 663], [682, 891], [713, 900]] },
+  { delay: 300, points: [[1043, 556], [1200, 636], [1213, 650], [1201, 663], [743, 891], [713, 900]] },
+  { delay: 610, points: [[388, 769], [228, 850], [218, 864], [228, 878], [682, 1104], [713, 1113]] },
+  { delay: 610, points: [[1044, 769], [1201, 850], [1213, 864], [1201, 878], [743, 1104], [713, 1113]] },
+];
+
+const traces = kind === 'collection' ? collectionTraces : minifierTraces;
 const edges = trace ? traces.flatMap(({ delay, points }) => points.slice(1).map(([toX, toY], index) => {
   const [x, y] = points[index];
   return {
-    left: `${100 * x / collectionDark.width}%`,
-    top: `${100 * y / collectionDark.height}%`,
-    width: `${100 * Math.hypot(toX - x, toY - y) / collectionDark.width}%`,
+    left: `${100 * x / artwork.width}%`,
+    top: `${100 * y / artwork.height}%`,
+    width: `${100 * Math.hypot(toX - x, toY - y) / artwork.width}%`,
     transform: `rotate(${Math.atan2(toY - y, toX - x)}rad)`,
     '--trace-delay': `${delay + 67 * (index + 1)}ms`,
   };
@@ -47,7 +58,7 @@ const edges = trace ? traces.flatMap(({ delay, points }) => points.slice(1).map(
 <div
   class:list={['package-art', { 'package-art-traced': trace }]}
   aria-hidden="true"
-  style={`--art-dark: url("${dark.src}"); --art-light: url("${light.src}");`}
+  style={`--art-dark: url("${dark.src}"); --art-light: url("${light.src}"); --art-ratio: ${artwork.width} / ${artwork.height};`}
 >
   {trace && <div class="art-trace">{edges.map((style) => <span class="art-edge" style={style} />)}</div>}
 </div>
@@ -66,7 +77,7 @@ const edges = trace ? traces.flatMap(({ delay, points }) => points.slice(1).map(
     --trace-color: #b8233e;
   }
 
-  .package-art-traced { aspect-ratio: 1624 / 1518; }
+  .package-art-traced { aspect-ratio: var(--art-ratio); }
   .art-trace { display: none; }
 
   @media (prefers-reduced-motion: no-preference) {

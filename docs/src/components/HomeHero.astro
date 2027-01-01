@@ -25,11 +25,7 @@ const isMinifier = Astro.locals.starlightRoute.entry.id === 'packages/bminhtml';
         {isMinifier ? 'Get started' : 'Browse packages'}
         <span aria-hidden="true">{isMinifier ? '→' : '↓'}</span>
       </a>
-      {isMinifier ? (
-        <a class="package-link" href="#playground" data-open-comparison>
-          Compare your HTML <span aria-hidden="true">↗</span>
-        </a>
-      ) : (
+      {!isMinifier && (
         <a class="package-link" href="https://blood-lang.org/">
           About Blood <span aria-hidden="true">↗</span>
         </a>
@@ -37,7 +33,7 @@ const isMinifier = Astro.locals.starlightRoute.entry.id === 'packages/bminhtml';
     </div>
   </div>
   <div class="hero-art">
-    <PackageArtwork kind={isMinifier ? 'bminhtml' : 'collection'} edgeTrace={!isMinifier} />
+    <PackageArtwork kind={isMinifier ? 'bminhtml' : 'collection'} edgeTrace />
   </div>
 </section>
 
