@@ -13,6 +13,26 @@ export function init() {
   engine = exports;
 }
 
+/** Byte offset where minification stops, or the input length if it reaches the end. */
+export function stoppedAt(input) {
+  init();
+  const { memory, blood_alloc, blood_free, bminhtml_stopped_at } = engine;
+  const length = input.length;
+  if (length === 0) return 0;
+  try {
+    const source = blood_alloc(length, 16) >>> 0;
+    if (!source) throw new Error("Could not allocate a Wasm buffer");
+    new Uint8Array(memory.buffer, source, length).set(input);
+    const offset = bminhtml_stopped_at(source, length);
+    blood_free(source, length);
+    if (offset < 0) throw new RangeError("HTML exceeds 64 MiB");
+    return offset;
+  } catch (error) {
+    engine = undefined;
+    throw error;
+  }
+}
+
 export const { minify, minifyBytes } = createMinifier((input, length, keepComments, compact) => {
   init();
   const { memory, blood_alloc, blood_free, bminhtml_minify_with_options, bminhtml_minify_compact } = engine;

@@ -17,6 +17,8 @@
     }
   },
   "bin": { "bminhtml": "./cli.js" },
-  "files": ["api.js", "cli.js", "files.js", "index.js", "index.d.ts", "node.js", "wasm.js", "native/*.node"],
-  "engines": { "node": ">=18" }
+  "files": ["api.js", "check.js", "cli.js", "files.js", "index.js", "index.d.ts", "node.js", "wasm.js", "native/*.node"],
+  "engines": { "node": ">=18" },
+  "peerDependencies": { "parse5": ">=7" },
+  "peerDependenciesMeta": { "parse5": { "optional": true } }
 }

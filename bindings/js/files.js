@@ -28,12 +28,11 @@ async function replaceFile(path, bytes, mode) {
 }
 
 /**
- * Minify HTML files in place. Folders are searched for .html and .htm files.
+ * Resolve files and folders to HTML files, each listed once.
  * @param {string[]} paths
- * @param {{keepComments?: boolean, compact?: boolean}} [options]
- * @returns {Promise<{files: number, before: number, after: number}>}
+ * @returns {Promise<Map<string, string>>} real path to the path to show
  */
-export async function minifyFiles(paths, options) {
+export async function findFiles(paths) {
   const targets = new Map();
   for (const path of paths) {
     if ((await stat(path)).isDirectory()) {
@@ -42,7 +41,17 @@ export async function minifyFiles(paths, options) {
       targets.set(await realpath(path), path);
     }
   }
+  return targets;
+}
 
+/**
+ * Minify HTML files in place. Folders are searched for .html and .htm files.
+ * @param {string[]} paths
+ * @param {{keepComments?: boolean, compact?: boolean}} [options]
+ * @returns {Promise<{files: number, before: number, after: number}>}
+ */
+export async function minifyFiles(paths, options) {
+  const targets = await findFiles(paths);
   const total = { files: 0, before: 0, after: 0 };
   for (const [target, path] of targets) {
     try {

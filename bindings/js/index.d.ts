@@ -11,3 +11,5 @@ export function init(): void;
 export function minifyBytes(input: Uint8Array, options?: MinifyOptions): Uint8Array;
 /** Minify an HTML string as UTF-8. */
 export function minify(input: string, options?: MinifyOptions): string;
+/** Byte offset where minification stops and the rest is copied as-is. Equals the input length if it reaches the end. */
+export function stoppedAt(input: Uint8Array): number;
