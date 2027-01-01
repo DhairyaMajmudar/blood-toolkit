@@ -1,47 +1,55 @@
-# bminhtml
+<div align="center">
+  <img src="docs/src/assets/core-spark.png" alt="Blood Packages logo" width="80" height="80">
+  <h1>bminhtml</h1>
+  <p>Smaller HTML, built in Blood.</p>
+  <p>
+    <a href="https://bloodkit.vercel.app/bminhtml/">Docs</a> ·
+    <a href="https://bloodkit.vercel.app/packages/bminhtml/#playground">Live playground</a> ·
+    <a href="https://www.npmjs.com/package/bminhtml">npm</a> ·
+    <a href="https://bloodkit.vercel.app/bminhtml/benchmarks/">Benchmarks</a>
+  </p>
+</div>
 
-[Documentation](docs/src/content/docs/bminhtml/index.md) · [MIT license](LICENSE)
+**bminhtml** is an HTML minifier for generated pages. It strips ordinary HTML comments and extra whitespace inside tags while preserving text, quoted attribute values, and inline CSS and JavaScript by default. Run it in a terminal or import it into your build.
 
-Compact generated HTML by removing ordinary comments between tags and collapsing whitespace in tag markup. By default, bminhtml preserves text, quoted attributes, and inline code. Foreign markup and ambiguous raw-text constructs are passed through from the point they are encountered.
+## Try it in your terminal
 
-Use `--compact` in a CLI built from this checkout, or `{ compact: true }` with the matching JavaScript SDK, to collapse extra text whitespace, trim indentation after common block tags, and omit optional attribute quotes. Use this mode for generated HTML that uses normal whitespace collapsing and block layout. It keeps explicit closing tags and preserves content inside `<pre>` and `<textarea>`.
-
-## Command line
-
-Run [bminhtml from npm](https://www.npmjs.com/package/bminhtml) with Node.js 18 or later.
+With Node.js 18 or later, run this in the directory containing your HTML file.
 
 ```sh
 npx bminhtml < page.html > page.min.html
 ```
 
-To use it in a build, add it to your project and run the installed command.
+Use `--keep-comments` if your templates rely on comments. Use `--compact` to collapse extra text whitespace and remove optional attribute quotes on pages that use normal whitespace collapsing. See the [CLI reference](https://bloodkit.vercel.app/bminhtml/cli/) for every flag.
+
+## Use it in JavaScript or TypeScript
 
 ```sh
-npm install --save-dev bminhtml
-npm exec -- bminhtml --version
-npm exec -- bminhtml < page.html > page.min.html
+npm install bminhtml
 ```
 
-The CLI reads up to 64 MiB of HTML from stdin. See the [CLI reference](docs/src/content/docs/bminhtml/cli.md) for flags and exit codes, or the [contributor guide](CONTRIBUTING.md) to build from source.
+```js
+import { minify } from "bminhtml";
 
-## Use in another Blood project
+const html = minify('<main   class=card>Hello!</main><!-- build -->');
+console.log(html); // <main class=card>Hello!</main>
+```
 
-Add the package at a pinned version.
+Use `minifyBytes` for byte input and `{ compact: true }` for the same opt-in behavior as the CLI. The npm package includes a native Node.js build for Apple Silicon Macs and uses WebAssembly on other platforms. See the [integration guide](https://bloodkit.vercel.app/bminhtml/interop/) for browsers, Deno, Rust, Java, Go, and Python.
+
+## Use it in Blood
 
 ```sh
-blood pkg add https://github.com/DhairyaMajmudar/bminhtml.git --tag v0.2.0
+blood pkg add https://github.com/DhairyaMajmudar/html-minifier.git --tag v0.2.0
 ```
 
-```blood
-let compact = bminhtml.minify(b"<b   class=tag>Hi</b>")
-assert compact.view_of().eq(b"<b class=tag>Hi</b>")
+```text
+let html = bminhtml.minify(b"<main   class=card>Hello!</main>")
+assert html.view_of().eq(b"<main class=card>Hello!</main>")
 ```
 
-The library accepts a byte slice and returns `std.bytes.Bytes` with zero host capabilities.
+## Contribute
 
-## Project guides
+Read the [contributor guide](CONTRIBUTING.md) to build and test locally. [Open an issue](https://github.com/DhairyaMajmudar/html-minifier/issues/new) with a small HTML example if you find a bug. The project uses the [MIT license](LICENSE).
 
-- [Language integration examples](docs/src/content/docs/bminhtml/interop.md)
-- [SDK build and packaging guide](bindings/README.md)
-- [Benchmark methodology and results](docs/src/content/docs/bminhtml/benchmarks.md)
-- [Contributing and checking changes](CONTRIBUTING.md)
+[GitHub](https://github.com/DhairyaMajmudar/html-minifier) · [GitLab mirror](https://gitlab.com/DhairyaMajmudar/html-minifier)

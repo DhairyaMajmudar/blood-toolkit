@@ -2,7 +2,7 @@
 import Search from '@astrojs/starlight/components/Search.astro';
 import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
 import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
-import { maintainerGitHub } from '../lib/community-links.mjs';
+import { repository } from '../lib/community-links.mjs';
 import { docsHref } from '../lib/doc-markdown';
 
 const { entry, hasSidebar } = Astro.locals.starlightRoute;
@@ -23,7 +23,7 @@ const isSplash = entry.data.template === 'splash';
         </>
       )}
       <a href={docsHref('/bminhtml/')}>Docs</a>
-      <a class="wider-link" href={maintainerGitHub} aria-label="Maintainer on GitHub">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="wider-link" href={repository} aria-label="Source on GitHub">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
     {!isSplash && <Search />}
     <ThemeSelect />
