@@ -1,5 +1,5 @@
 ---
-title: Quickstart
+title: bminhtml Quickstart
 description: Run bminhtml from the terminal, call it from code, or try it in your browser.
 ---
 
