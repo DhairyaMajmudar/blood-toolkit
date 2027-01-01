@@ -95,3 +95,33 @@ test "compact mode keeps sensitive text and quotes required by HTML" {
     let comments = b"<p>Hello  world</p><!-- comment -->"
     assert minify_compact(comments, true).view_of().eq(b"<p>Hello world</p><!-- comment -->")
 }
+
+test "compaction continues after inline SVG, MathML, and noscript" {
+    let svg = b"<svg   width='1'><title>A  b</title><g><svg><path   d='M0 0'/></svg></g><!-- keep --></svg><p   class='x'>Hi</p><!-- note -->"
+    assert minify(svg).view_of().eq(b"<svg   width='1'><title>A  b</title><g><svg><path   d='M0 0'/></svg></g><!-- keep --></svg><p class='x'>Hi</p>")
+    let math = b"<math><mi>x</mi>  <mo>=</mo></math><p   id=x>Hi</p>"
+    assert minify(math).view_of().eq(b"<math><mi>x</mi>  <mo>=</mo></math><p id=x>Hi</p>")
+    let noscript = b"<noscript><iframe   src='/a'></iframe></noscript><p   id=x>Hi</p>"
+    assert minify(noscript).view_of().eq(b"<noscript><iframe   src='/a'></iframe></noscript><p id=x>Hi</p>")
+}
+
+test "compact mode keeps spacing around inline SVG" {
+    let inline = b"<p>a  <svg></svg>  b</p>"
+    assert minify_compact(inline, false).view_of().eq(b"<p>a <svg></svg> b</p>")
+    let code = b"<pre>a  <svg></svg>  b</pre>"
+    assert minify_compact(code, false).view_of().eq(code)
+}
+
+priv fn retained(input: [u8]) -> bool { minify_compact(input, false).view_of().eq(input) }
+
+test "foreign markup with an unclear end retains the remaining input" {
+    assert retained(b"<svg><style><!--</style></svg><p   x>-->")
+    assert retained(b"<svg><![CDATA[</svg>]]></svg><p   x>")
+    assert retained(b"<svg><foreignObject><div></div></foreignObject></svg><p   x>")
+    assert retained(b"<svg><title><b></b></title></svg><p   x>")
+    assert retained(b"<svg><pre></svg><p   x>")
+    assert retained(b"<svg/><p   x>")
+    assert retained(b"<svg><path><p   x>")
+    assert retained(b"<noscript><a title='</noscript>'></a></noscript><p   x>")
+    assert retained(b"<noscript><!-- </noscript> --></noscript><p   x>")
+}
