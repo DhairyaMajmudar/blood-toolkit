@@ -22,6 +22,22 @@ We ask the upstream command-line tools to keep closing tags. We configure the No
 
 The Node.js packages are installed only to run this test. The test script creates the HTML it sends to every tool. That includes html-minifier-terser, which has published security advisories. [Advisory](https://github.com/advisories/GHSA-8hjf-fpv2-qp3w)
 
+## Real pages
+
+The CLI benchmark uses generated HTML. To see how the tools do on real pages, save some `.html` files in a folder and pass it with a staged or installed SDK directory.
+
+```sh
+npm ci --prefix bench
+mkdir -p pages && curl -sL https://www.gov.uk/ -o pages/govuk.html
+node bench/pages.mjs pages dist/sdk-native/js
+```
+
+The script prints the size reduction for each page, then totals with the size after Brotli compression and the time to minify all pages once. Each tool runs inside the same Node.js process, so startup is not counted. Each time is the median of seven runs on a page, after one untimed run.
+
+bminhtml runs in compact mode. The other tools are set to remove comments and optional quotes, collapse whitespace without joining words, and keep all tags. They still do more work than bminhtml, such as dropping default attributes, so compare both size and time. The script stops if bminhtml changes the elements, attributes, or words on a page. [tdewolff/minify](https://github.com/tdewolff/minify) is not included because this test only runs Node.js packages.
+
+Pages change over time and belong to their publishers, so they are not stored in this repository.
+
 ## Node.js bindings
 
 These medians compare two bindings built from the same Blood minifier on an Apple M5 with macOS 27.3.1, Node.js 24.14.0, and Blood 0.0.28. The Wasm baseline uses the same input and output rules with the previous intermediate output buffer. The fixtures are 2,200 bytes and 4,657,780 bytes of generated HTML.
