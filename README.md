@@ -31,6 +31,8 @@ With Node.js 18 or later, run this in the directory containing your HTML file.
 npx bminhtml < page.html > page.min.html
 ```
 
+Versions after 0.2.0 can also minify a whole build folder in place with `npx bminhtml dist/`.
+
 Use `--keep-comments` if your templates rely on comments. Use `--compact` to collapse extra text whitespace and remove optional attribute quotes on pages that use normal whitespace collapsing. See the [CLI reference](https://bloodkit.vercel.app/bminhtml/cli/) for every flag.
 
 ### Use it in JavaScript or TypeScript

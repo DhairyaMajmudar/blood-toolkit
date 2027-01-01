@@ -19,6 +19,12 @@ import { minify } from "bminhtml";
 const html = minify("<p   class=note>Hello</p>");
 ```
 
+To minify a build folder in place, pass it as an argument. Folders are searched for `.html` and `.htm` files. This needs a version after 0.2.0.
+
+```sh
+npx bminhtml --compact dist/
+```
+
 ## Preserving comments
 
 bminhtml keeps WordPress block markers and Knockout bindings by default. Use the comment-preservation option when your app depends on other HTML comments.

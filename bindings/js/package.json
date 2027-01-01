@@ -14,9 +14,17 @@
     "./wasm": {
       "types": "./index.d.ts",
       "default": "./index.js"
+    },
+    "./astro": {
+      "types": "./astro.d.ts",
+      "default": "./astro.js"
+    },
+    "./vite": {
+      "types": "./vite.d.ts",
+      "default": "./vite.js"
     }
   },
   "bin": { "bminhtml": "./cli.js" },
-  "files": ["api.js", "cli.js", "index.js", "index.d.ts", "node.js", "wasm.js", "native/*.node"],
+  "files": ["api.js", "astro.js", "astro.d.ts", "cli.js", "files.js", "index.js", "index.d.ts", "node.js", "vite.js", "vite.d.ts", "wasm.js", "native/*.node"],
   "engines": { "node": ">=18" }
 }
