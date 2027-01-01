@@ -57,26 +57,19 @@ const edges = trace ? traces.flatMap(({ delay, points }) => points.slice(1).map(
 
 <div
   class:list={['package-art', { 'package-art-traced': trace }]}
-  aria-hidden={trace ? undefined : 'true'}
+  aria-hidden="true"
   style={`--art-dark: url("${dark.src}"); --art-light: url("${light.src}"); --art-ratio: ${artwork.width} / ${artwork.height};`}
 >
-  {trace && (
-    <>
-      <div class="art-trace" aria-hidden="true">{edges.map((style) => <span class="art-edge" style={style} />)}</div>
-      <button class="art-motion-toggle" type="button" hidden>Pause animation</button>
-    </>
-  )}
+  {trace && <div class="art-trace">{edges.map((style) => <span class="art-edge" style={style} />)}</div>}
 </div>
 
 <script>
   if ('IntersectionObserver' in window) {
     for (const artwork of document.querySelectorAll<HTMLElement>('.package-art-traced')) {
-      const toggle = artwork.querySelector<HTMLButtonElement>('.art-motion-toggle')!;
       let visible = false;
-      let paused = false;
 
       function updatePlayback() {
-        artwork.toggleAttribute('data-tracing', visible && !paused && !document.hidden);
+        artwork.toggleAttribute('data-tracing', visible && !document.hidden);
       }
 
       new IntersectionObserver(([entry]) => {
@@ -84,13 +77,6 @@ const edges = trace ? traces.flatMap(({ delay, points }) => points.slice(1).map(
         updatePlayback();
       }).observe(artwork);
       document.addEventListener('visibilitychange', updatePlayback);
-
-      toggle.hidden = false;
-      toggle.addEventListener('click', () => {
-        paused = !paused;
-        toggle.textContent = paused ? 'Play animation' : 'Pause animation';
-        updatePlayback();
-      });
     }
   }
 </script>
@@ -110,26 +96,12 @@ const edges = trace ? traces.flatMap(({ delay, points }) => points.slice(1).map(
   }
 
   .package-art-traced {
-    --trace-cycle: 8s;
+    --trace-cycle: 5s;
     --trace-play-state: paused;
     aspect-ratio: var(--art-ratio);
   }
   .package-art-traced[data-tracing] { --trace-play-state: running; }
   .art-trace { display: none; }
-  .art-motion-toggle {
-    position: absolute;
-    inset-inline-end: clamp(.5rem, 9%, 2.65rem);
-    inset-block-end: .35rem;
-    padding: .3rem .65rem;
-    border: 1px solid var(--bp-border);
-    border-radius: .35rem;
-    background: var(--bp-panel);
-    color: var(--sl-color-gray-2);
-    font: inherit;
-    font-size: .75rem;
-    cursor: pointer;
-  }
-  .art-motion-toggle:hover { color: var(--sl-color-white); }
 
   @media (prefers-reduced-motion: no-preference) {
     .package-art-traced { position: relative; background: none; }
@@ -161,21 +133,17 @@ const edges = trace ? traces.flatMap(({ delay, points }) => points.slice(1).map(
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .art-motion-toggle { display: none; }
-  }
-
   @keyframes art-fill {
-    0%, 29%, 100% { opacity: 1; }
-    6%, 11% { opacity: .76; }
+    0%, 46.4%, 100% { opacity: 1; }
+    9.6%, 17.6% { opacity: .76; }
   }
   @keyframes trace-fade {
-    0%, 18.75% { opacity: 1; }
-    29%, 100% { opacity: 0; }
+    0%, 30% { opacity: 1; }
+    46.4%, 100% { opacity: 0; }
   }
   /* Reset each stroke after the overlay fades so the next pass starts clear. */
   @keyframes edge-draw {
-    0%, 31%, 100% { transform: scaleX(0); }
-    5.875%, 30% { transform: scaleX(1); }
+    0%, 49.6%, 100% { transform: scaleX(0); }
+    9.4%, 48% { transform: scaleX(1); }
   }
 </style>
