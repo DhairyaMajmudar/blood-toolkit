@@ -28,7 +28,14 @@ const page = isMarkdownDoc(entry) ? docsHref(`/${entry.id}.md`) : Astro.url.path
 
     const page = new URL(actions.dataset.currentPage ?? location.pathname, location.href);
     const docs = new URL(index, location.href);
-    const prompt = `Help me use bminhtml in my project. Start with ${page.href} and use the docs index at ${docs.href} to find the guide for my language. Follow the current setup steps and documented API. Show a small working example, explain how to check the result, and link to the guides you used.`;
+    const prompt = [
+      'Help me integrate bminhtml into this project.',
+      `Read the current guide at ${page.href} and use ${docs.href} to find the relevant integration guide.`,
+      '',
+      '1. Check the project language, package manager, and build scripts. Find where HTML is generated and whether a minifier already runs. If you lack project context, ask me for the build command and HTML output path.',
+      '2. Use the CLI for a build step or the SDK for in-process calls. Follow the documented API for the installed version. Preserve HTML comments if the project uses them for templates or hydration.',
+      '3. Try one generated page and write the result to a separate file. Compare its size, check that it still behaves as expected, and run the relevant project tests. Share the exact command or code, the checks you ran, and links to the guides you used.',
+    ].join('\n');
     let reset: number | undefined;
 
     actions.hidden = false;
@@ -68,12 +75,12 @@ const page = isMarkdownDoc(entry) ? docsHref(`/${entry.id}.md`) : Astro.url.path
   .agent-copy {
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: 36px;
+    height: 36px;
     box-sizing: border-box;
     padding: 0;
     border: 1px solid var(--bp-signal-border);
-    border-radius: 11px;
+    border-radius: 8px;
     background: var(--bp-tint);
     color: var(--sl-color-accent-high);
     cursor: pointer;
@@ -86,13 +93,14 @@ const page = isMarkdownDoc(entry) ? docsHref(`/${entry.id}.md`) : Astro.url.path
     box-shadow: 0 3px 12px color-mix(in srgb, currentColor 12%, transparent);
   }
 
-  .agent-copy:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .agent-copy:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
   .agent-copy:active { translate: 0 1px; }
 
   .agent-icon {
     position: relative;
     width: 29px;
     height: 28px;
+    scale: .86;
   }
 
   .robot-head {

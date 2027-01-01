@@ -44,6 +44,12 @@ const isSplash = entry.data.template === 'splash';
   .header-links a { color: var(--sl-color-gray-2); text-decoration: none; font-size: .875rem; white-space: nowrap; }
   .header-links a:hover { color: var(--sl-color-white); }
   .header-links :global(button[data-open-modal] > kbd) { display: none; }
+  @media (min-width: 50rem) {
+    .header-links :global(button[data-open-modal]) {
+      flex: none;
+      inline-size: clamp(8rem, 14vw, 12rem);
+    }
+  }
   .header-links :global(starlight-theme-select select) {
     width: 2.5rem;
     height: 2.5rem;
