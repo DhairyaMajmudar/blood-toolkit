@@ -20,6 +20,14 @@ pub fn minify_compact_into(input: [u8], mut output: [u8], keep_comments: u8) -> 
     minify_into_mode(input, mut output, keep_comments, true)
 }
 
+/// Return the byte offset where minification stops and copies the rest of `input`.
+/// This is the input length if it reaches the end, or -2 if the input exceeds 64 MiB.
+@export("bminhtml_stopped_at")
+pub fn stopped_at(input: [u8]) -> i32 {
+    if input.len() > 64 * 1024 * 1024 { return -2 }
+    bminhtml.stopped_at(input).to_i32()
+}
+
 priv fn minify_into_mode(input: [u8], mut output: [u8], keep_comments: u8, compact: bool) -> i32 {
     if input.len() > 64 * 1024 * 1024 { return -2 }
     if output.len() >= input.len() {

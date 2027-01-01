@@ -21,7 +21,8 @@ pub fn minify_compact(input: [u8], keep_comments: bool) -> std.bytes.Bytes {
 @inline(always)
 priv fn minify_html(input: [u8], keep_comments: bool, compact: bool) -> std.bytes.Bytes {
     let output = std.bytes.Bytes.zeroed(input.len())
-    let written = minify_to_slice(input, mut output.slice_mut(0, input.len()), keep_comments, compact)
+    let stopped: u64 = 0
+    let written = minify_to_slice(input, mut output.slice_mut(0, input.len()), keep_comments, compact, mut stopped)
     output.truncate(written)
     output
 }
@@ -37,5 +38,15 @@ pub struct MinifyOptions {
 /// always fits. Returns -1 without writing if the buffer is smaller.
 pub fn minify_into(input: [u8], mut output: [u8], options: MinifyOptions) -> i64 {
     if output.len() < input.len() { return -1 }
-    minify_to_slice(input, mut output, options.keep_comments, options.compact).to_i64()
+    let stopped: u64 = 0
+    minify_to_slice(input, mut output, options.keep_comments, options.compact, mut stopped).to_i64()
+}
+
+/// Find where minification stops and the remaining bytes are copied as-is.
+/// Returns the input length if it reaches the end. The options do not affect this position.
+pub fn stopped_at(input: [u8]) -> u64 {
+    let output = std.bytes.Bytes.zeroed(input.len())
+    let stopped: u64 = 0
+    minify_to_slice(input, mut output.slice_mut(0, input.len()), false, false, mut stopped)
+    stopped
 }

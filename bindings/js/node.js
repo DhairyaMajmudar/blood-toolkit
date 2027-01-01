@@ -16,6 +16,8 @@ export const { minify, minifyBytes } = native
       native.minifyBytes(input, keepComments, compact) ?? wasm.minifyBytes(input, { keepComments, compact }))
   : wasm;
 
+export const { stoppedAt } = wasm;
+
 export function init() {
   if (!native) wasm.init();
 }

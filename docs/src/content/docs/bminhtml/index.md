@@ -70,6 +70,6 @@ The [migration guide](/bminhtml/migrate/) shows how to compare your existing out
 
 ## What bminhtml changes
 
-bminhtml removes extra spaces inside tags and ordinary comments between tags. It keeps the text people see, the values inside quotes, and any CSS or JavaScript inside the page. If it reaches SVG, MathML, or a part of the HTML it cannot read reliably, it copies that part and the rest of the file as they are.
+bminhtml removes extra spaces inside tags and ordinary comments between tags. It keeps the text people see, the values inside quotes, and any CSS or JavaScript inside the page. It copies inline SVG, MathML, and `<noscript>` elements as they are, then continues after them. If it reaches a part of the HTML it cannot read reliably, including one of these elements with an unclear end, it copies that part and the rest of the file as they are.
 
 The npm release preserves Knockout bindings and WordPress block markers by default. If a comment closes early with `<!-->` or `<!--->`, bminhtml copies the rest of the input as written. For other comment-based templates, use [`--keep-comments` in the CLI](/bminhtml/cli/#preserve-html-comments) or [`keepComments` in the JavaScript SDK](/bminhtml/interop/#preserve-html-comments).

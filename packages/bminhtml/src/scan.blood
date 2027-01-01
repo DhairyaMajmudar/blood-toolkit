@@ -14,7 +14,7 @@ priv fn write_byte(mut output: [u8], mut written: u64, byte: u8) {
 }
 
 @inline(always)
-priv fn minify_to_slice(input: [u8], mut output: [u8], keep_comments: bool, compact: bool) -> u64 {
+priv fn minify_to_slice(input: [u8], mut output: [u8], keep_comments: bool, compact: bool, mut stopped: u64) -> u64 {
     let written: u64 = 0
     let at: u64 = 0
     let pre_depth: u64 = 0
@@ -81,8 +81,16 @@ priv fn minify_to_slice(input: [u8], mut output: [u8], keep_comments: bool, comp
         if end >= input.len() { break }
         let complete_name = input[name_end] == '>' || input[name_end] == '/' || space(input[name_end])
         let name = if !closing && complete_name && name_end - name_start >= 3 { special_tag(input, name_start, name_end) } else { "" }
-        // shortcut: these elements change how markup is read, upgrade with an HTML tokenizer before scanning past them.
-        if !closing && (name == "svg" || name == "math" || name == "noscript" || name == "plaintext") { break }
+        if name == "plaintext" { break }
+        // Copy these as-is, then continue only if their end is unambiguous.
+        if name == "svg" || name == "math" || name == "noscript" {
+            let close = if input[end - 1] == '/' { input.len() } else { opaque_end(input, end + 1, name) }
+            if close == input.len() { break }
+            write_bytes(mut output, mut written, input[at..close])
+            at = close
+            previous_tag_end = previous_tag_start
+            continue
+        }
 
         if end == name_end { write_bytes(mut output, mut written, input[at..end + 1]) }
         else { append_tag(input, at, end, compact, mut output, mut written) }
@@ -105,6 +113,7 @@ priv fn minify_to_slice(input: [u8], mut output: [u8], keep_comments: bool, comp
             at = close
         }
     }
+    stopped = at
     write_bytes(mut output, mut written, input[at..input.len()])
     written
 }
