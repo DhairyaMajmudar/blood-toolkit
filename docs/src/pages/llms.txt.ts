@@ -3,7 +3,7 @@ import { docsHref, markdownDocs } from '../lib/doc-markdown';
 
 export const GET: APIRoute = async ({ site }) => {
   const index = [
-    '# Blood Packages',
+    '# Blood Kit',
     '',
     '> Documentation for open-source tools written in Blood, starting with the bminhtml HTML minifier.',
     '',

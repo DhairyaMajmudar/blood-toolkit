@@ -5,7 +5,7 @@ export const onRequest = defineRouteMiddleware(({ locals, site }) => {
   const { entry, head } = locals.starlightRoute;
   if (site) {
     const image = docsHref('/share.jpg', site);
-    const alt = 'Blood Packages, open-source developer tools built in Blood';
+    const alt = 'Blood Kit, open-source developer tools built in Blood';
     head.push(
       { tag: 'meta', attrs: { property: 'og:image', content: image } },
       { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },

@@ -14,7 +14,7 @@ export default defineConfig({
   },
   integrations: [
     starlight({
-      title: 'Blood Packages',
+      title: 'Blood Kit',
       favicon: '/favicon-core-spark.png',
       logo: { src: './src/assets/core-spark.png' },
       social: [{ icon: 'github', label: 'Source on GitHub', href: repository }],
