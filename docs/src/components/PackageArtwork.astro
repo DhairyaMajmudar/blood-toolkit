@@ -57,11 +57,43 @@ const edges = trace ? traces.flatMap(({ delay, points }) => points.slice(1).map(
 
 <div
   class:list={['package-art', { 'package-art-traced': trace }]}
-  aria-hidden="true"
+  aria-hidden={trace ? undefined : 'true'}
   style={`--art-dark: url("${dark.src}"); --art-light: url("${light.src}"); --art-ratio: ${artwork.width} / ${artwork.height};`}
 >
-  {trace && <div class="art-trace">{edges.map((style) => <span class="art-edge" style={style} />)}</div>}
+  {trace && (
+    <>
+      <div class="art-trace" aria-hidden="true">{edges.map((style) => <span class="art-edge" style={style} />)}</div>
+      <button class="art-motion-toggle" type="button" hidden>Pause animation</button>
+    </>
+  )}
 </div>
+
+<script>
+  if ('IntersectionObserver' in window) {
+    for (const artwork of document.querySelectorAll<HTMLElement>('.package-art-traced')) {
+      const toggle = artwork.querySelector<HTMLButtonElement>('.art-motion-toggle')!;
+      let visible = false;
+      let paused = false;
+
+      function updatePlayback() {
+        artwork.toggleAttribute('data-tracing', visible && !paused && !document.hidden);
+      }
+
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        updatePlayback();
+      }).observe(artwork);
+      document.addEventListener('visibilitychange', updatePlayback);
+
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => {
+        paused = !paused;
+        toggle.textContent = paused ? 'Play animation' : 'Pause animation';
+        updatePlayback();
+      });
+    }
+  }
+</script>
 
 <style>
   .package-art {
@@ -77,8 +109,27 @@ const edges = trace ? traces.flatMap(({ delay, points }) => points.slice(1).map(
     --trace-color: #b8233e;
   }
 
-  .package-art-traced { aspect-ratio: var(--art-ratio); }
+  .package-art-traced {
+    --trace-cycle: 8s;
+    --trace-play-state: paused;
+    aspect-ratio: var(--art-ratio);
+  }
+  .package-art-traced[data-tracing] { --trace-play-state: running; }
   .art-trace { display: none; }
+  .art-motion-toggle {
+    position: absolute;
+    inset-inline-end: clamp(.5rem, 9%, 2.65rem);
+    inset-block-end: .35rem;
+    padding: .3rem .65rem;
+    border: 1px solid var(--bp-border);
+    border-radius: .35rem;
+    background: var(--bp-panel);
+    color: var(--sl-color-gray-2);
+    font: inherit;
+    font-size: .75rem;
+    cursor: pointer;
+  }
+  .art-motion-toggle:hover { color: var(--sl-color-white); }
 
   @media (prefers-reduced-motion: no-preference) {
     .package-art-traced { position: relative; background: none; }
@@ -87,14 +138,14 @@ const edges = trace ? traces.flatMap(({ delay, points }) => points.slice(1).map(
       position: absolute;
       inset: 0;
       background: var(--art) center / contain no-repeat;
-      animation: art-fill 2.3s ease both;
+      animation: art-fill var(--trace-cycle) ease-out infinite var(--trace-play-state);
     }
     .art-trace {
       display: block;
       position: absolute;
       inset: 0;
       pointer-events: none;
-      animation: trace-fade 2.3s ease both;
+      animation: trace-fade var(--trace-cycle) ease-out infinite var(--trace-play-state);
     }
     .art-edge { position: absolute; height: 1.4px; transform-origin: left center; }
     .art-edge::after {
@@ -106,20 +157,25 @@ const edges = trace ? traces.flatMap(({ delay, points }) => points.slice(1).map(
       background: var(--trace-color);
       box-shadow: 0 0 5px color-mix(in srgb, var(--trace-color) 48%, transparent);
       transform-origin: left center;
-      animation: edge-draw .47s cubic-bezier(.3, .7, .4, 1) var(--trace-delay) both;
+      animation: edge-draw var(--trace-cycle) ease-out var(--trace-delay) infinite both var(--trace-play-state);
     }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .art-motion-toggle { display: none; }
+  }
+
   @keyframes art-fill {
-    0%, 38% { opacity: .27; }
-    83%, 100% { opacity: 1; }
+    0%, 29%, 100% { opacity: 1; }
+    6%, 11% { opacity: .76; }
   }
   @keyframes trace-fade {
-    0%, 65% { opacity: 1; }
-    100% { opacity: 0; }
+    0%, 18.75% { opacity: 1; }
+    29%, 100% { opacity: 0; }
   }
+  /* Reset each stroke after the overlay fades so the next pass starts clear. */
   @keyframes edge-draw {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
+    0%, 31%, 100% { transform: scaleX(0); }
+    5.875%, 30% { transform: scaleX(1); }
   }
 </style>
