@@ -34,6 +34,36 @@ const html = minify("<p   class=note>Hello</p><!-- template marker -->", {
 });
 ```
 
+## Astro and Vite
+
+Versions after 0.2.0 include plugins for Astro and Vite. Install bminhtml as a development dependency and add the plugin for your tool. Both run only when you build for production.
+
+```js
+// astro.config.mjs
+import { defineConfig } from "astro/config";
+import bminhtml from "bminhtml/astro";
+
+export default defineConfig({
+  integrations: [bminhtml()],
+});
+```
+
+Put it last in `integrations` so that it runs after the others. It minifies the HTML files Astro writes and does not change pages rendered on request.
+
+```js
+// vite.config.js
+import { defineConfig } from "vite";
+import bminhtml from "bminhtml/vite";
+
+export default defineConfig({
+  plugins: [bminhtml()],
+});
+```
+
+The Vite plugin handles the HTML entry pages of your build. Frameworks that render their own pages through Vite may not use them. If yours does not, run [the CLI on the output folder](/bminhtml/cli/#minify-a-folder) instead.
+
+Pass `{ compact: true }` or `{ keepComments: true }` to either plugin. Compact mode changes whitespace in text, so test it first on pages where React, Vue, or a similar framework hydrates HTML from the server.
+
 ## Build the SDKs
 
 Build the SDKs locally for Deno, browsers, Rust, and Java. Install Blood 0.0.28, Python 3.9 or later, Clang with WebAssembly support, the WASI SDK, Rust, and JDK 17 or later. Set `JAVA_HOME` to your JDK folder and run this command from the repository root.

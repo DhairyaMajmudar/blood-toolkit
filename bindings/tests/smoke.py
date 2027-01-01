@@ -59,11 +59,13 @@ def main():
         shutil.copy2(TESTS / "cross-realm.mjs", consumer)
         shutil.copy2(TESTS / "native-node.mjs", consumer)
         shutil.copy2(TESTS / "folders.mjs", consumer)
+        shutil.copy2(TESTS / "plugins.mjs", consumer)
         run("npm", "install", "--no-audit", "--no-fund", npm_package, cwd=consumer)
         run("node", "smoke.mjs", cwd=consumer)
         run("node", "cross-realm.mjs", cwd=consumer)
         run("node", "native-node.mjs", cwd=consumer)
         run("node", "folders.mjs", cwd=consumer)
+        run("node", "plugins.mjs", cwd=consumer)
         command = ("npm", "exec", "--offline", "--", "bminhtml")
         cli = run(*command, cwd=consumer, input=b"<b   class=tag>Hi</b><!-- note --><i>\xff</i>",
                   capture_output=True)
