@@ -1,0 +1,110 @@
+namespace bminhtml
+
+@inline(always)
+priv fn write_bytes(mut output: [u8], mut written: u64, bytes: [u8]) {
+    let end = written + bytes.len()
+    std.slice.copy_bytes(mut output[written..end], bytes)
+    written = end
+}
+
+@inline(always)
+priv fn write_byte(mut output: [u8], mut written: u64, byte: u8) {
+    output[written] = byte
+    written += 1
+}
+
+@inline(always)
+priv fn minify_to_slice(input: [u8], mut output: [u8], keep_comments: bool, compact: bool) -> u64 {
+    let written: u64 = 0
+    let at: u64 = 0
+    let pre_depth: u64 = 0
+    let previous_tag_start: u64 = 0
+    let previous_tag_end: u64 = 0
+    while at < input.len() {
+        if input[at] != '<' {
+            if compact && pre_depth == 0 {
+                at = append_text(input, at, previous_tag_start, previous_tag_end, mut output, mut written)
+            } else {
+                let marker = std.bytes.find_byte(input, at + 1, input.len(), '<')
+                write_bytes(mut output, mut written, input[at..marker])
+                at = marker
+            }
+            previous_tag_end = previous_tag_start
+        }
+        if input.len() - at < 2 { break }
+
+        if input.len() - at >= 4 && input[at..at + 4].eq(b"<!--") {
+            let body = at + 4
+            // Browsers close <!--> and <!---> immediately. Copy the suffix when recovery is needed.
+            if body < input.len() && input[body] == '>' { break }
+            if body + 1 < input.len() && input[body] == '-' && input[body + 1] == '>' { break }
+            let close = std.bytes.find(input, body, input.len(), b"--")
+            if input.len() - close < 3 || input[close + 2] != '>' { break }
+            // Remove ordinary comments between tags without joining HTML text or entities.
+            let left_boundary = at == 0 || input[at - 1] == '>'
+            let right_boundary = close + 3 == input.len() || input[close + 3] == '<'
+            if keep_comments || !left_boundary || !right_boundary || close == body || !space(input[body])
+                || knockout_marker(input[body..close]) || wordpress_marker(input[body..close]) {
+                write_bytes(mut output, mut written, input[at..close + 3])
+            }
+            at = close + 3
+            continue
+        }
+
+        let closing = input[at + 1] == '/'
+        let name_start = at + (if closing { 2 } else { 1 })
+        if name_start >= input.len() || !alpha(input[name_start]) {
+            if input[at + 1] == '!' || input[at + 1] == '?' || closing {
+                if input[at + 1] != '!' || input.len() - at < 10
+                    || !std.bytes.eq_ignore_ascii_case(input, at + 2, at + 9, "doctype")
+                    || !space(input[at + 9]) { break }
+                let end = std.bytes.find_byte(input, at + 10, input.len(), '>')
+                if end >= input.len() { break }
+                write_bytes(mut output, mut written, input[at..end + 1])
+                at = end + 1
+            } else {
+                write_byte(mut output, mut written, '<')
+                previous_tag_end = previous_tag_start
+                at += 1
+            }
+            continue
+        }
+
+        let name_end = name_start
+        while name_end < input.len() && alpha(input[name_end]) { name_end += 1 }
+        if name_end == name_start + 1 && (input[name_start] | 0x20) == 'h'
+            && name_end < input.len() && input[name_end] >= '1' && input[name_end] <= '6' {
+            name_end += 1
+        }
+        if name_end == input.len() { break }
+        let end = if input[name_end] == '>' { name_end } else { tag_end(input, name_end) }
+        if end >= input.len() { break }
+        let complete_name = input[name_end] == '>' || input[name_end] == '/' || space(input[name_end])
+        let name = if !closing && complete_name && name_end - name_start >= 3 { special_tag(input, name_start, name_end) } else { "" }
+        // shortcut: these elements change how markup is read, upgrade with an HTML tokenizer before scanning past them.
+        if !closing && (name == "svg" || name == "math" || name == "noscript" || name == "plaintext") { break }
+
+        if end == name_end { write_bytes(mut output, mut written, input[at..end + 1]) }
+        else { append_tag(input, at, end, compact, mut output, mut written) }
+        at = end + 1
+        if compact {
+            previous_tag_start = name_start
+            previous_tag_end = if complete_name { name_end } else { name_start }
+            let first = input[name_start] | 0x20
+            if complete_name && ((first == 'p' && std.bytes.eq_ignore_ascii_case(input, name_start, name_end, "pre"))
+                || (first == 'l' && std.bytes.eq_ignore_ascii_case(input, name_start, name_end, "listing"))) {
+                if !closing { pre_depth += 1 }
+                else if pre_depth > 0 { pre_depth -= 1 }
+            }
+        }
+        if !closing && (name == "script" || name == "style" || name == "title" || name == "textarea"
+            || name == "xmp" || name == "iframe" || name == "noembed" || name == "noframes") {
+            let close = raw_text_end(input, at, name)
+            if name == "script" && std.bytes.find(input, at, close, b"<!--") < close { break }
+            write_bytes(mut output, mut written, input[at..close])
+            at = close
+        }
+    }
+    write_bytes(mut output, mut written, input[at..input.len()])
+    written
+}

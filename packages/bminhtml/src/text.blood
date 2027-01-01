@@ -1,0 +1,77 @@
+namespace bminhtml
+
+@inline(always)
+priv fn space(byte: u8) -> bool {
+    byte == ' ' || (byte >= '\t' && byte <= '\r' && byte != '\x0b')
+}
+
+priv fn skip_space(input: [u8], start: u64) -> u64 {
+    let at = start
+    while at < input.len() && space(input[at]) { at += 1 }
+    at
+}
+
+priv fn block_tag(input: [u8], start: u64, end: u64) -> bool {
+    let length = end - start
+    if length == 0 { return false }
+    let first = input[start] | 0x20
+    if length == 1 { return first == 'p' }
+    if length == 2 { return first == 'h' && input[start + 1] >= '1' && input[start + 1] <= '6' }
+    if length == 3 {
+        return std.bytes.eq_ignore_ascii_case(input, start, end, "div")
+            || std.bytes.eq_ignore_ascii_case(input, start, end, "nav")
+    }
+    if length == 4 { return std.bytes.eq_ignore_ascii_case(input, start, end, "main") }
+    if length == 5 { return std.bytes.eq_ignore_ascii_case(input, start, end, "aside") }
+    if length == 6 {
+        return std.bytes.eq_ignore_ascii_case(input, start, end, "header")
+            || std.bytes.eq_ignore_ascii_case(input, start, end, "footer")
+    }
+    std.bytes.eq_ignore_ascii_case(input, start, end, "section")
+        || std.bytes.eq_ignore_ascii_case(input, start, end, "article")
+}
+
+/// Scan and compact text up to the next `<`, dropping indentation after block tags.
+@inline(always)
+priv fn append_text(input: [u8], start: u64, tag_start: u64, tag_end: u64, mut output: [u8], mut written: u64) -> u64 {
+    let at = start
+    let copy_from = start
+    while at < input.len() {
+        let byte = input[at]
+        if byte == '<' { break }
+        if !space(byte) {
+            at += 1
+            continue
+        }
+        let from = at
+        at += 1
+        while at < input.len() && space(input[at]) { at += 1 }
+        if from == start && (at == input.len() || input[at] == '<') && block_tag(input, tag_start, tag_end) { return at }
+        if byte != ' ' || at - from > 1 {
+            if byte == ' ' { write_bytes(mut output, mut written, input[copy_from..from + 1]) }
+            else {
+                write_bytes(mut output, mut written, input[copy_from..from])
+                write_byte(mut output, mut written, ' ')
+            }
+            copy_from = at
+        }
+    }
+    write_bytes(mut output, mut written, input[copy_from..at])
+    at
+}
+
+/// Find the closing tag for `name` after `start`. Returns the input length if missing.
+priv fn raw_text_end(input: [u8], start: u64, name: str) -> u64 {
+    let at = start
+    while at < input.len() {
+        let marker = std.bytes.find(input, at, input.len(), b"</")
+        let end = marker + 2 + name.len()
+        if end >= input.len() { break }
+        if (input[end] == '>' || input[end] == '/' || space(input[end]))
+            && std.bytes.eq_ignore_ascii_case(input, marker + 2, end, name) {
+            return marker
+        }
+        at = marker + 2
+    }
+    input.len()
+}

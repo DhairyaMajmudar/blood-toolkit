@@ -1,0 +1,23 @@
+namespace bminhtml
+
+priv fn possible_binding_space(byte: u8) -> bool {
+    // shortcut: Keep uncertain markers with non-ASCII separators; match exact Unicode whitespace if needed.
+    space(byte) || byte == '\x0b' || byte >= 0x80
+}
+
+/// Knockout uses both opening and closing comments as part of its template.
+priv fn knockout_marker(body: [u8]) -> bool {
+    let start: u64 = 0
+    while start < body.len() && possible_binding_space(body[start]) { start += 1 }
+    let word = if start < body.len() && body[start] == '/' { start + 1 } else { start }
+    let end = word + 2
+    end <= body.len() && body[word..end].eq(b"ko") && (end == body.len() || possible_binding_space(body[end]))
+}
+
+/// WordPress parses opening, closing, and self-closing block comments before rendering.
+priv fn wordpress_marker(body: [u8]) -> bool {
+    let start = skip_space(body, 0)
+    let word = if start < body.len() && body[start] == '/' { start + 1 } else { start }
+    let end = word + 3
+    end <= body.len() && body[word..end].eq(b"wp:")
+}
