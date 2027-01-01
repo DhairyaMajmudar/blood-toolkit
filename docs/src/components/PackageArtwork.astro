@@ -5,30 +5,110 @@ import collectionLight from '../assets/package-collection-light.webp';
 import minifierDark from '../assets/bminhtml-dark.webp';
 import minifierLight from '../assets/bminhtml-light.webp';
 
-const { kind, thumbnail = false } = Astro.props as {
+const { kind, thumbnail = false, edgeTrace = false } = Astro.props as {
   kind: 'collection' | 'bminhtml';
   thumbnail?: boolean;
+  edgeTrace?: boolean;
 };
 const sources = kind === 'collection' ? [collectionDark, collectionLight] : [minifierDark, minifierLight];
 const [dark, light] = await Promise.all(sources.map((src) =>
   getImage({ src, width: thumbnail ? 220 : 1000, format: 'webp', quality: 82 }),
 ));
+
+const trace = edgeTrace && kind === 'collection' && !thumbnail;
+
+// Edge endpoints are measured on the original collection artwork in both themes.
+const traces = [
+  { delay: 0, points: [[820, 455], [1065, 578], [820, 700], [575, 578], [820, 455]] },
+  { delay: 180, points: [[820, 700], [820, 965], [1065, 841], [1065, 578]] },
+  { delay: 270, points: [[820, 965], [575, 841], [575, 578]] },
+  { delay: 320, points: [[539, 315], [783, 435], [539, 557], [294, 435], [539, 315]] },
+  { delay: 410, points: [[1100, 315], [1345, 435], [1100, 557], [856, 435], [1100, 315]] },
+  { delay: 570, points: [[820, 138], [1065, 258], [820, 381], [575, 258], [820, 138]] },
+  { delay: 650, points: [[295, 760], [539, 881], [633, 866]] },
+  { delay: 680, points: [[1345, 760], [1100, 881], [1007, 866]] },
+  { delay: 700, points: [[575, 903], [820, 1025], [1065, 903]] },
+  { delay: 780, points: [[820, 1025], [820, 1289], [1065, 1167], [1065, 903]] },
+  { delay: 840, points: [[820, 1289], [575, 1167], [575, 903]] },
+];
+
+const edges = trace ? traces.flatMap(({ delay, points }) => points.slice(1).map(([toX, toY], index) => {
+  const [x, y] = points[index];
+  return {
+    left: `${100 * x / collectionDark.width}%`,
+    top: `${100 * y / collectionDark.height}%`,
+    width: `${100 * Math.hypot(toX - x, toY - y) / collectionDark.width}%`,
+    transform: `rotate(${Math.atan2(toY - y, toX - x)}rad)`,
+    '--trace-delay': `${delay + 67 * (index + 1)}ms`,
+  };
+})) : [];
 ---
 
 <div
-  class="package-art"
+  class:list={['package-art', { 'package-art-traced': trace }]}
   aria-hidden="true"
   style={`--art-dark: url("${dark.src}"); --art-light: url("${light.src}");`}
-/>
+>
+  {trace && <div class="art-trace">{edges.map((style) => <span class="art-edge" style={style} />)}</div>}
+</div>
 
 <style>
   .package-art {
+    --art: var(--art-dark);
+    --trace-color: #ff9d9e;
     width: 100%;
     aspect-ratio: 1.07;
-    background: var(--art-dark) center / contain no-repeat;
+    background: var(--art) center / contain no-repeat;
   }
 
   :global([data-theme='light']) .package-art {
-    background-image: var(--art-light);
+    --art: var(--art-light);
+    --trace-color: #b8233e;
+  }
+
+  .package-art-traced { aspect-ratio: 1624 / 1518; }
+  .art-trace { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .package-art-traced { position: relative; background: none; }
+    .package-art-traced::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--art) center / contain no-repeat;
+      animation: art-fill 2.3s ease both;
+    }
+    .art-trace {
+      display: block;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      animation: trace-fade 2.3s ease both;
+    }
+    .art-edge { position: absolute; height: 1.4px; transform-origin: left center; }
+    .art-edge::after {
+      content: '';
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 1px;
+      background: var(--trace-color);
+      box-shadow: 0 0 5px color-mix(in srgb, var(--trace-color) 48%, transparent);
+      transform-origin: left center;
+      animation: edge-draw .47s cubic-bezier(.3, .7, .4, 1) var(--trace-delay) both;
+    }
+  }
+
+  @keyframes art-fill {
+    0%, 38% { opacity: .27; }
+    83%, 100% { opacity: 1; }
+  }
+  @keyframes trace-fade {
+    0%, 65% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes edge-draw {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
   }
 </style>

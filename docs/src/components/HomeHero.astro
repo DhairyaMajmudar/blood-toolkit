@@ -37,7 +37,7 @@ const isMinifier = Astro.locals.starlightRoute.entry.id === 'packages/bminhtml';
     </div>
   </div>
   <div class="hero-art">
-    <PackageArtwork kind={isMinifier ? 'bminhtml' : 'collection'} />
+    <PackageArtwork kind={isMinifier ? 'bminhtml' : 'collection'} edgeTrace={!isMinifier} />
   </div>
 </section>
 
