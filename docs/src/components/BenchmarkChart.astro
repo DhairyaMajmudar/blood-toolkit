@@ -1,17 +1,11 @@
 ---
+import { readLargeSampleMedians } from '../lib/benchmark-results';
+
 const scale = 300;
 const number = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-// Read the same timings that appear in the Markdown results table.
-const section = Astro.locals.starlightRoute.entry.body?.split(/^## Results\s*$/m)[1]?.split(/^## /m)[0] ?? '';
-const [header, , ...rows] = section.split('\n')
-  .filter((line) => line.startsWith('|'))
-  .map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()));
-const medianColumn = header?.indexOf('Large sample median') ?? -1;
-const results = rows.map((row) => ({
-  name: row[0],
-  time: Number.parseFloat(row[medianColumn]?.replaceAll(',', '') ?? ''),
-})).filter(({ name, time }) => name && Number.isFinite(time)).sort((left, right) => left.time - right.time);
+const results = readLargeSampleMedians(Astro.locals.starlightRoute.entry.body)
+  .sort((left, right) => left.time - right.time);
 ---
 
 {results.length > 0 && (

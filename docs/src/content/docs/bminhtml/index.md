@@ -82,10 +82,6 @@ bminhtml removes extra spaces inside tags and ordinary comments between tags. It
 
 The npm release preserves Knockout bindings and WordPress block markers by default. If a comment closes early with `<!-->` or `<!--->`, bminhtml copies the rest of the input as written. For other comment-based templates, use [`--keep-comments` in the CLI](/bminhtml/cli/#preserve-html-comments) or [`keepComments` in the JavaScript SDK](/bminhtml/interop/#preserve-html-comments).
 
-## HTML from users
-
-Minifying HTML only makes it smaller. bminhtml does not scan for security threats or remove dangerous code. It can leave scripts, event handlers, and unsafe links in the output. If you need to show HTML that a user supplied, use a maintained HTML sanitizer such as DOMPurify on the final HTML before you display it. [OWASP guidance on cleaning user-supplied HTML](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#html-sanitization)
-
 ## Contribute
 
 Start with the [contributor guide](https://github.com/DhairyaMajmudar/blood-toolkit/blob/main/CONTRIBUTING.md) to build and test locally. You can use and share bminhtml under the [MIT license](/third-party/bminhtml-LICENSE.txt).

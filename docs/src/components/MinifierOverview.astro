@@ -1,53 +1,107 @@
 ---
+import { getEntry } from 'astro:content';
 import PackageFooter from './PackageFooter.astro';
 import MinifierPlayground from './MinifierPlayground.astro';
+import { readLargeSampleMedians } from '../lib/benchmark-results';
 import { docsHref } from '../lib/doc-markdown';
 
-const results = [
-  { name: 'bminhtml', time: 38.6 },
-  { name: 'minify-html', time: 86.7 },
-];
+const benchmarks = await getEntry('docs', 'bminhtml/benchmarks');
+const medians = readLargeSampleMedians(benchmarks?.body);
+const blood = medians.find(({ name }) => name === 'bminhtml');
+const upstream = medians.find(({ name }) => name === 'minify-html');
+
+if (!blood || !upstream) {
+  throw new Error('The benchmark summary requires medians for bminhtml and minify-html.');
+}
+
+const ratio = (upstream.time / blood.time).toFixed(2);
+const slowest = Math.max(blood.time, upstream.time);
 ---
 
-<MinifierPlayground />
-<section class="benchmark-overview" aria-labelledby="benchmark-overview-title">
-  <div>
-    <h2 id="benchmark-overview-title">How fast is bminhtml?</h2>
-    <p>Native CLI median for 4.66 MB of generated HTML, including startup.</p>
-    <a href={docsHref('/bminhtml/benchmarks/')}>See all six tools <span aria-hidden="true">→</span></a>
-  </div>
-  <dl>
-    {results.map(({ name, time }) => (
-      <div>
-        <dt>{name}</dt>
-        <dd>
-          <span class="benchmark-track" aria-hidden="true"><span style={`width: ${time / results[1].time * 100}%`}></span></span>
-          <span>{time} ms</span>
-        </dd>
+<div class="minifier-overview">
+  <section class="benchmark-overview" aria-labelledby="benchmark-overview-title">
+    <header>
+      <h2 id="benchmark-overview-title">Speed at a glance</h2>
+      <p>4.66 MB of generated HTML · Median CLI time with startup</p>
+    </header>
+    <div class="benchmark-comparison">
+      <div class="benchmark-metric">
+        <strong>{ratio}×</strong>
+        <span>as fast as minify-html on this sample</span>
       </div>
-    ))}
-  </dl>
-</section>
-<PackageFooter />
+      <dl aria-label="Median runtimes, lower is faster">
+        {[blood, upstream].map(({ name, time }) => (
+          <div class:list={['benchmark-result', { primary: name === blood.name }]}>
+            <dt>{name}</dt>
+            <dd>{time.toFixed(1)} ms</dd>
+            <dd class="benchmark-track" aria-hidden="true">
+              <span style={{ width: `${time / slowest * 100}%` }}></span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <div class="benchmark-footer">
+      <span>Apple M5 · bminhtml 0.2.0 vs minify-html 0.18.1</span>
+      <a href={docsHref('/bminhtml/benchmarks/')}>See all six tools <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+  <MinifierPlayground />
+  <PackageFooter />
+</div>
 
 <style>
+  .minifier-overview { display: grid; gap: clamp(1.25rem, 3vw, 2.25rem); }
   .benchmark-overview {
     display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    gap: clamp(1rem, 3vw, 3.5rem);
-    align-items: center;
-    padding: clamp(1.8rem, 4vw, 3.5rem) 0;
+    gap: clamp(1rem, 2.5vw, 1.75rem);
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--bp-border);
+    border-radius: .75rem;
+    background: var(--bp-panel);
   }
-  h2 { margin: 0; font-size: clamp(1.3rem, 2.8vw, 1.9rem); font-weight: 560; letter-spacing: -.045em; line-height: 1.2; }
-  p { margin: .55rem 0; font-size: .9rem; color: var(--sl-color-gray-2); }
-  a { color: var(--bp-accent); font-size: .88rem; text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  dl { display: grid; grid-template-columns: auto 1fr; column-gap: .7rem; row-gap: .45rem; margin: 0; font: clamp(.7rem, 1.3vw, .83rem) var(--bp-mono); }
-  dl > div { display: contents; }
-  dd { display: grid; grid-template-columns: minmax(0, 1fr) 5.6em; align-items: center; gap: .65rem; margin: 0; }
-  dd > span:last-child { text-align: right; }
-  .benchmark-track, .benchmark-track span { display: block; height: .35rem; border-radius: .08rem; background: var(--bp-raised); }
+  h2 {
+    margin: 0;
+    font-size: clamp(1.3rem, 3vw, 1.9rem);
+    font-weight: 590;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  p { margin: .35rem 0 0; text-wrap: pretty; }
+  p, .benchmark-footer { color: var(--sl-color-gray-2); font-size: .88rem; }
+  .benchmark-comparison {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2.25rem);
+  }
+  .benchmark-metric { display: grid; gap: .4rem; font-size: .92rem; }
+  .benchmark-metric strong {
+    color: var(--bp-accent);
+    font-size: clamp(2.6rem, 8vw, 4.7rem);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  dl { display: grid; gap: .8rem; margin: 0; font: clamp(.76rem, 1.4vw, .88rem)/1.4 var(--bp-mono); }
+  .benchmark-result {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: .32rem .65rem;
+    font-variant-numeric: tabular-nums;
+  }
+  dd { margin: 0; white-space: nowrap; }
+  .benchmark-track, .benchmark-track span { display: block; height: .38rem; border-radius: .12rem; }
+  .benchmark-track { grid-column: 1 / -1; background: var(--bp-raised); }
   .benchmark-track span { background: var(--bp-comparator); }
-  dl > div:first-child .benchmark-track span { background: var(--bp-accent); }
-  @media (max-width: 43rem) { .benchmark-overview { grid-template-columns: minmax(0, 1fr); } }
+  .primary dd { color: var(--bp-accent); }
+  .primary .benchmark-track span { background: var(--bp-accent); }
+  .benchmark-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; }
+  .benchmark-footer a { color: var(--bp-accent); font-weight: 580; text-decoration: none; }
+  .benchmark-footer a:hover, .benchmark-footer a:focus-visible { text-decoration: underline; }
+  @media (max-width: 35rem) {
+    .benchmark-comparison { grid-template-columns: minmax(0, 1fr); }
+    .benchmark-metric { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .7rem; }
+  }
 </style>
