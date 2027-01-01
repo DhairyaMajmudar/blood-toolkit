@@ -51,10 +51,10 @@ You should see `<main class=card>Hi</main>`.
 
 ### Use the Blood library
 
-Add version `v0.1.0` to your Blood project with this command.
+Add version `v0.1.1` to your Blood project with this command.
 
 ```sh
-blood pkg add https://github.com/DhairyaMajmudar/bminhtml.git --tag v0.1.0
+blood pkg add https://github.com/DhairyaMajmudar/bminhtml.git --tag v0.1.1
 ```
 
 ```text
