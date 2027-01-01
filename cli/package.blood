@@ -1,6 +1,6 @@
 Package {
     name: "bminhtml_cli"
     entry: "bminhtml_cli.main"
-    caps: [.Stdio]
+    caps: [.Stdio, .Env]
     deps: [Dep { name: "bminhtml", source: .Path { path: ".." } }]
 }

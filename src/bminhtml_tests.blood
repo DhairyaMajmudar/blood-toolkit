@@ -59,3 +59,25 @@ test "preserve all comments on request and still compact tags" {
     let output = minify_with_options(input, true)
     assert output.view_of().eq(b"<!-- ordinary --><b class=tag>Hi</b><!-- another -->")
 }
+
+test "compact generated HTML keeps a single word separator" {
+    let input = b"<main   class=\"card\">Hello  world</main><!-- generated -->"
+    assert minify_compact(input, false).view_of().eq(b"<main class=card>Hello world</main>")
+    assert minify(input).view_of().eq(b"<main class=\"card\">Hello  world</main>")
+}
+
+test "compact mode drops layout indentation and keeps inline separators" {
+    let input = b"<main   class=\"hero\">\n  <H1 id=\"title\">Hello</H1>\n  <p>Built  in\tBlood.</p>\n</main>"
+    assert minify_compact(input, false).view_of().eq(b"<main class=hero><H1 id=title>Hello</H1><p>Built in Blood.</p></main>")
+    let inline = b"<p><span>Hello</span>\r\n <span>world</span></p>"
+    assert minify_compact(inline, false).view_of().eq(b"<p><span>Hello</span> <span>world</span></p>")
+    let literal = b"<p><  <b>word</b></p>"
+    assert minify_compact(literal, false).view_of().eq(b"<p>< <b>word</b></p>")
+}
+
+test "compact mode keeps sensitive text and quotes required by HTML" {
+    let input = b"<pre>Hello  <b>  world</b>\n  </pre><textarea>two  spaces</textarea><script>let s = 'a  b'</script><br class=\"x\"/><i title='a b' data-empty=\"\" data-equals='a=b'>A\xc2\xa0 B</i>"
+    assert minify_compact(input, false).view_of().eq(input)
+    let comments = b"<p>Hello  world</p><!-- comment -->"
+    assert minify_compact(comments, true).view_of().eq(b"<p>Hello world</p><!-- comment -->")
+}

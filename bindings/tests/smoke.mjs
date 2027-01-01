@@ -24,6 +24,10 @@ equal(minify("<!-- skip -->"), "");
 equal(minify(input, { keepComments: true }), expected + "<!-- skip -->");
 equal(new TextDecoder().decode(minifyBytes(encoder.encode(input), { keepComments: true })), expected + "<!-- skip -->");
 equal(minify("<!-- wp:latest-posts /-->"), "<!-- wp:latest-posts /-->");
+const spaced = '<main   class="card">Hello  world</main><!-- generated -->';
+equal(minify(spaced), '<main class="card">Hello  world</main>');
+equal(minify(spaced, { compact: true }), '<main class=card>Hello world</main>');
+equal(minify(spaced, { compact: true, keepComments: true }), '<main class=card>Hello world</main><!-- generated -->');
 equal(minify(""), "");
 try {
   minifyBytes(new Uint8Array(64 * 1024 * 1024 + 1));

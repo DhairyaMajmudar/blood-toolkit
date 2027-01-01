@@ -10,16 +10,18 @@ const maxInput = 64 * 1024 * 1024;
 const usage = "Usage: bminhtml < page.html > page.min.html\nReads up to 64 MiB of HTML from stdin.\n\n"
   + "  -h, --help       Show this help\n"
   + "  -v, --version    Show the installed version\n"
-  + "  --keep-comments  Preserve all HTML comments\n";
+  + "  --keep-comments  Preserve all HTML comments\n"
+  + "  --compact        Collapse text whitespace and remove optional attribute quotes\n";
 const args = process.argv.slice(2);
-const keepComments = args.length === 1 && args[0] === "--keep-comments";
+const keepComments = args.includes("--keep-comments");
+const compact = args.includes("--compact");
 
 if (args.length === 1 && (args[0] === "-h" || args[0] === "--help")) {
   process.stdout.write(usage);
 } else if (args.length === 1 && (args[0] === "-v" || args[0] === "--version")) {
   const metadata = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
   process.stdout.write(`${metadata.version}\n`);
-} else if (args.length && !keepComments) {
+} else if (args.length !== Number(keepComments) + Number(compact)) {
   process.stderr.write(usage);
   process.exitCode = 2;
 } else {
@@ -31,7 +33,7 @@ if (args.length === 1 && (args[0] === "-h" || args[0] === "--help")) {
       if (length > maxInput) throw new RangeError("HTML exceeds 64 MiB");
       chunks.push(chunk);
     }
-    const output = minifyBytes(Buffer.concat(chunks, length), { keepComments });
+    const output = minifyBytes(Buffer.concat(chunks, length), { keepComments, compact });
     await pipeline(Readable.from([output]), process.stdout);
   } catch (error) {
     if (error.code !== "EPIPE") {

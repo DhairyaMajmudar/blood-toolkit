@@ -2,7 +2,9 @@
 
 [Documentation](docs/src/content/docs/bminhtml/index.md) · [MIT license](LICENSE)
 
-Compact generated HTML by removing ordinary comments between tags and collapsing whitespace in tag markup. Text, quoted attributes, and inline code are preserved. Foreign markup and ambiguous raw-text constructs are passed through from the point they are encountered.
+Compact generated HTML by removing ordinary comments between tags and collapsing whitespace in tag markup. By default, bminhtml preserves text, quoted attributes, and inline code. Foreign markup and ambiguous raw-text constructs are passed through from the point they are encountered.
+
+Use `--compact` in a CLI built from this checkout, or `{ compact: true }` with the matching JavaScript SDK, to collapse extra text whitespace, trim indentation after common block tags, and omit optional attribute quotes. Use this mode for generated HTML that uses normal whitespace collapsing and block layout. It keeps explicit closing tags and preserves content inside `<pre>` and `<textarea>`.
 
 ## Command line
 

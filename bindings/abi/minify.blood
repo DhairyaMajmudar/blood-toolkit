@@ -11,8 +11,19 @@ pub fn minify_into(input: [u8], mut output: [u8]) -> i32 {
 /// same byte count or error code as `minify_into`.
 @export("bminhtml_minify_with_options")
 pub fn minify_into_with_options(input: [u8], mut output: [u8], keep_comments: u8) -> i32 {
+    minify_into_mode(input, mut output, keep_comments, false)
+}
+
+/// Compact whitespace and optional attribute quotes in HTML with normal whitespace rules.
+@export("bminhtml_minify_compact")
+pub fn minify_compact_into(input: [u8], mut output: [u8], keep_comments: u8) -> i32 {
+    minify_into_mode(input, mut output, keep_comments, true)
+}
+
+priv fn minify_into_mode(input: [u8], mut output: [u8], keep_comments: u8, compact: bool) -> i32 {
     if input.len() > 64 * 1024 * 1024 { return -2 }
-    let compact = bminhtml.minify_with_options(input, keep_comments != 0)
-    if compact.len() > output.len() { return -1 }
-    std.slice.copy_bytes(mut output, compact.view_of()).to_i32()
+    let result = if compact { bminhtml.minify_compact(input, keep_comments != 0) }
+        else { bminhtml.minify_with_options(input, keep_comments != 0) }
+    if result.len() > output.len() { return -1 }
+    std.slice.copy_bytes(mut output, result.view_of()).to_i32()
 }
