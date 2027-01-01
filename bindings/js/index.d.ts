@@ -5,7 +5,7 @@ export interface MinifyOptions {
   compact?: boolean;
 }
 
-/** Initialize WebAssembly ahead of the first call, if desired. */
+/** Initialize the WebAssembly fallback ahead of the first call, if needed. */
 export function init(): void;
 /** Minify raw HTML bytes. The returned bytes have their own storage. */
 export function minifyBytes(input: Uint8Array, options?: MinifyOptions): Uint8Array;

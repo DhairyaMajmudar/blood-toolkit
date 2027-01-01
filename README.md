@@ -29,7 +29,7 @@ The CLI reads up to 64 MiB of HTML from stdin. See the [CLI reference](docs/src/
 Add the package at a pinned version.
 
 ```sh
-blood pkg add https://github.com/DhairyaMajmudar/bminhtml.git --tag v0.1.1
+blood pkg add https://github.com/DhairyaMajmudar/bminhtml.git --tag v0.2.0
 ```
 
 ```blood

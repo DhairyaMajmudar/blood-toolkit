@@ -1,16 +1,22 @@
 {
   "name": "bminhtml",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "A small HTML minifier for generated pages, written in Blood",
   "license": "MIT",
   "type": "module",
   "exports": {
     ".": {
       "types": "./index.d.ts",
+      "deno": "./index.js",
+      "node": "./node.js",
+      "default": "./index.js"
+    },
+    "./wasm": {
+      "types": "./index.d.ts",
       "default": "./index.js"
     }
   },
   "bin": { "bminhtml": "./cli.js" },
-  "files": ["cli.js", "index.js", "index.d.ts", "wasm.js"],
+  "files": ["api.js", "cli.js", "index.js", "index.d.ts", "node.js", "wasm.js", "native/*.node"],
   "engines": { "node": ">=18" }
 }

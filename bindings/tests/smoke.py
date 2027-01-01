@@ -23,6 +23,8 @@ def main():
     parser.add_argument("--blood", default="blood", help="Blood compiler executable")
     parser.add_argument("--wasi-sdk", type=pathlib.Path, required=True)
     parser.add_argument("--jdk", type=pathlib.Path, required=True)
+    parser.add_argument("--node-include", type=pathlib.Path,
+                        default=pathlib.Path(shutil.which("node")).resolve().parents[1] / "include" / "node")
     args = parser.parse_args()
     jdk = args.jdk.resolve()
 
@@ -30,7 +32,8 @@ def main():
         work = pathlib.Path(temp)
         packages = work / "sdk"
         run(sys.executable, BINDINGS / "build.py", "--blood", args.blood,
-            "--wasi-sdk", args.wasi_sdk.resolve(), "--jdk", jdk, "--output-dir", packages,
+            "--wasi-sdk", args.wasi_sdk.resolve(), "--jdk", jdk,
+            "--node-include", args.node_include.resolve(), "--output-dir", packages,
             cwd=BINDINGS.parent)
 
         js = packages / "js"
@@ -54,9 +57,11 @@ def main():
         (consumer / "package.json").write_text('{"private":true}\n')
         shutil.copy2(TESTS / "smoke.mjs", consumer)
         shutil.copy2(TESTS / "cross-realm.mjs", consumer)
+        shutil.copy2(TESTS / "native-node.mjs", consumer)
         run("npm", "install", "--no-audit", "--no-fund", npm_package, cwd=consumer)
         run("node", "smoke.mjs", cwd=consumer)
         run("node", "cross-realm.mjs", cwd=consumer)
+        run("node", "native-node.mjs", cwd=consumer)
         command = ("npm", "exec", "--offline", "--", "bminhtml")
         cli = run(*command, cwd=consumer, input=b"<b   class=tag>Hi</b><!-- note --><i>\xff</i>",
                   capture_output=True)
@@ -72,6 +77,9 @@ def main():
         assert help_text.stdout.startswith(b"Usage: bminhtml "), help_text.stdout
         version = run(*command, "--version", cwd=consumer, capture_output=True, text=True)
         assert version.stdout.strip() == json.loads((js / "package.json").read_text())["version"]
+        native, = (consumer / "node_modules/bminhtml/native").glob("*.node")
+        native.unlink()
+        run("node", "native-node.mjs", "--fallback", cwd=consumer)
         deno_config = {"imports": {"bminhtml": (js / "index.js").as_uri()}}
         (consumer / "deno.json").write_text(json.dumps(deno_config))
         run("deno", "run", "--check", "--no-prompt", "smoke.mjs", cwd=consumer)

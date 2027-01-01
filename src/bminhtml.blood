@@ -85,8 +85,21 @@ priv fn unquoted_value(input: [u8], start: u64, end: u64) -> bool {
     true
 }
 
+@inline(always)
+priv fn write_bytes(mut output: [u8], mut written: u64, bytes: [u8]) {
+    let end = written + bytes.len()
+    std.slice.copy_bytes(mut output[written..end], bytes)
+    written = end
+}
+
+@inline(always)
+priv fn write_byte(mut output: [u8], mut written: u64, byte: u8) {
+    output[written] = byte
+    written += 1
+}
+
 /// Compact tag whitespace and, in compact mode, remove quotes that HTML does not require.
-priv fn append_tag(input: [u8], start: u64, end: u64, compact: bool, mut output: std.bytes.Bytes) {
+priv fn append_tag(input: [u8], start: u64, end: u64, compact: bool, mut output: [u8], mut written: u64) {
     let at = start
     let copy_from = start
     while at < end {
@@ -95,8 +108,8 @@ priv fn append_tag(input: [u8], start: u64, end: u64, compact: bool, mut output:
             let close = std.bytes.find_byte(input, at + 1, end, byte)
             // A slash directly after the quote would become part of an unquoted value.
             if compact && input[close + 1] != '/' && unquoted_value(input, at + 1, close) {
-                output.push_bytes(input[copy_from..at])
-                output.push_bytes(input[at + 1..close])
+                write_bytes(mut output, mut written, input[copy_from..at])
+                write_bytes(mut output, mut written, input[at + 1..close])
                 copy_from = close + 1
             }
             at = close + 1
@@ -105,10 +118,10 @@ priv fn append_tag(input: [u8], start: u64, end: u64, compact: bool, mut output:
             at += 1
             while at < end && space(input[at]) { at += 1 }
             if byte != ' ' || at - from > 1 {
-                if byte == ' ' { output.push_bytes(input[copy_from..from + 1]) }
+                if byte == ' ' { write_bytes(mut output, mut written, input[copy_from..from + 1]) }
                 else {
-                    output.push_bytes(input[copy_from..from])
-                    output.push_byte(' ')
+                    write_bytes(mut output, mut written, input[copy_from..from])
+                    write_byte(mut output, mut written, ' ')
                 }
                 copy_from = at
             }
@@ -116,7 +129,7 @@ priv fn append_tag(input: [u8], start: u64, end: u64, compact: bool, mut output:
             at += 1
         }
     }
-    output.push_bytes(input[copy_from..end + 1])
+    write_bytes(mut output, mut written, input[copy_from..end + 1])
 }
 
 priv fn block_tag(input: [u8], start: u64, end: u64) -> bool {
@@ -141,7 +154,7 @@ priv fn block_tag(input: [u8], start: u64, end: u64) -> bool {
 
 /// Scan and compact text up to the next `<`, dropping indentation after block tags.
 @inline(always)
-priv fn append_text(input: [u8], start: u64, tag_start: u64, tag_end: u64, mut output: std.bytes.Bytes) -> u64 {
+priv fn append_text(input: [u8], start: u64, tag_start: u64, tag_end: u64, mut output: [u8], mut written: u64) -> u64 {
     let at = start
     let copy_from = start
     while at < input.len() {
@@ -156,15 +169,15 @@ priv fn append_text(input: [u8], start: u64, tag_start: u64, tag_end: u64, mut o
         while at < input.len() && space(input[at]) { at += 1 }
         if from == start && (at == input.len() || input[at] == '<') && block_tag(input, tag_start, tag_end) { return at }
         if byte != ' ' || at - from > 1 {
-            if byte == ' ' { output.push_bytes(input[copy_from..from + 1]) }
+            if byte == ' ' { write_bytes(mut output, mut written, input[copy_from..from + 1]) }
             else {
-                output.push_bytes(input[copy_from..from])
-                output.push_byte(' ')
+                write_bytes(mut output, mut written, input[copy_from..from])
+                write_byte(mut output, mut written, ' ')
             }
             copy_from = at
         }
     }
-    output.push_bytes(input[copy_from..at])
+    write_bytes(mut output, mut written, input[copy_from..at])
     at
 }
 
@@ -247,7 +260,29 @@ pub fn minify_compact(input: [u8], keep_comments: bool) -> std.bytes.Bytes {
 
 @inline(always)
 priv fn minify_html(input: [u8], keep_comments: bool, compact: bool) -> std.bytes.Bytes {
-    let output = std.bytes.Bytes.with_capacity(input.len())
+    let output = std.bytes.Bytes.zeroed(input.len())
+    let written = minify_to_slice(input, mut output.slice_mut(0, input.len()), keep_comments, compact)
+    output.truncate(written)
+    output
+}
+
+/// Controls comment preservation and optional whitespace and quote compaction.
+@derive(Copy)
+pub struct MinifyOptions {
+    keep_comments: bool,
+    compact: bool,
+}
+
+/// Minify into caller-owned storage. A buffer at least as large as the input
+/// always fits. Returns -1 without writing if the buffer is smaller.
+pub fn minify_into(input: [u8], mut output: [u8], options: MinifyOptions) -> i64 {
+    if output.len() < input.len() { return -1 }
+    minify_to_slice(input, mut output, options.keep_comments, options.compact).to_i64()
+}
+
+@inline(always)
+priv fn minify_to_slice(input: [u8], mut output: [u8], keep_comments: bool, compact: bool) -> u64 {
+    let written: u64 = 0
     let at: u64 = 0
     let pre_depth: u64 = 0
     let previous_tag_start: u64 = 0
@@ -255,10 +290,10 @@ priv fn minify_html(input: [u8], keep_comments: bool, compact: bool) -> std.byte
     while at < input.len() {
         if input[at] != '<' {
             if compact && pre_depth == 0 {
-                at = append_text(input, at, previous_tag_start, previous_tag_end, mut output)
+                at = append_text(input, at, previous_tag_start, previous_tag_end, mut output, mut written)
             } else {
                 let marker = std.bytes.find_byte(input, at + 1, input.len(), '<')
-                output.push_bytes(input[at..marker])
+                write_bytes(mut output, mut written, input[at..marker])
                 at = marker
             }
             previous_tag_end = previous_tag_start
@@ -277,7 +312,7 @@ priv fn minify_html(input: [u8], keep_comments: bool, compact: bool) -> std.byte
             let right_boundary = close + 3 == input.len() || input[close + 3] == '<'
             if keep_comments || !left_boundary || !right_boundary || close == body || !space(input[body])
                 || knockout_marker(input[body..close]) || wordpress_marker(input[body..close]) {
-                output.push_bytes(input[at..close + 3])
+                write_bytes(mut output, mut written, input[at..close + 3])
             }
             at = close + 3
             continue
@@ -292,10 +327,10 @@ priv fn minify_html(input: [u8], keep_comments: bool, compact: bool) -> std.byte
                     || !space(input[at + 9]) { break }
                 let end = std.bytes.find_byte(input, at + 10, input.len(), '>')
                 if end >= input.len() { break }
-                output.push_bytes(input[at..end + 1])
+                write_bytes(mut output, mut written, input[at..end + 1])
                 at = end + 1
             } else {
-                output.push_byte('<')
+                write_byte(mut output, mut written, '<')
                 previous_tag_end = previous_tag_start
                 at += 1
             }
@@ -316,8 +351,8 @@ priv fn minify_html(input: [u8], keep_comments: bool, compact: bool) -> std.byte
         // shortcut: these elements change how markup is read, upgrade with an HTML tokenizer before scanning past them.
         if !closing && (name == "svg" || name == "math" || name == "noscript" || name == "plaintext") { break }
 
-        if end == name_end { output.push_bytes(input[at..end + 1]) }
-        else { append_tag(input, at, end, compact, mut output) }
+        if end == name_end { write_bytes(mut output, mut written, input[at..end + 1]) }
+        else { append_tag(input, at, end, compact, mut output, mut written) }
         at = end + 1
         if compact {
             previous_tag_start = name_start
@@ -333,10 +368,10 @@ priv fn minify_html(input: [u8], keep_comments: bool, compact: bool) -> std.byte
             || name == "xmp" || name == "iframe" || name == "noembed" || name == "noframes") {
             let close = raw_text_end(input, at, name)
             if name == "script" && std.bytes.find(input, at, close, b"<!--") < close { break }
-            output.push_bytes(input[at..close])
+            write_bytes(mut output, mut written, input[at..close])
             at = close
         }
     }
-    output.push_bytes(input[at..input.len()])
-    output
+    write_bytes(mut output, mut written, input[at..input.len()])
+    written
 }

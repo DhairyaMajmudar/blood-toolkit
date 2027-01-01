@@ -1,8 +1,8 @@
 {
   "name": "@dhairyamajmudar/bminhtml",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "exports": "./index.js",
   "publish": {
-    "include": ["index.js", "index.d.ts", "wasm.js", "LICENSE", "README.md"]
+    "include": ["api.js", "index.js", "index.d.ts", "wasm.js", "LICENSE", "README.md"]
   }
 }

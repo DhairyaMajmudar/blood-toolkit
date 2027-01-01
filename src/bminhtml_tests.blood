@@ -1,5 +1,19 @@
 namespace bminhtml
 
+test "caller-owned output is bounded and agrees with the owned result" {
+    let input = b"<!-- note --><p   class='test'>Hello  world</p>"
+    let options = MinifyOptions { keep_comments: true, compact: true }
+    let buffer = std.bytes.Bytes.zeroed(input.len())
+    let written = minify_into(input, mut buffer.slice_mut(0, input.len()), options)
+    assert written >= 0
+    let expected = minify_compact(input, true)
+    assert buffer.view_of()[0..written.to_u64()].eq(expected.view_of())
+    let short = std.bytes.Bytes.with_capacity(1)
+    short.push_byte('x')
+    assert minify_into(input, mut short.slice_mut(0, 1), options) == -1
+    assert short.view_of().eq(b"x")
+}
+
 test "compact markup while preserving text, attributes, and embedded code" {
     let output = minify(b"<!DOCTYPE html><!-- note --><b   title='a >  b'>a  b</b><!--$--><SCRIPT>let s = '<x   y>'; </SCRIPT>")
     assert output.view_of().eq(b"<!DOCTYPE html><b title='a >  b'>a  b</b><!--$--><SCRIPT>let s = '<x   y>'; </SCRIPT>")

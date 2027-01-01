@@ -4,7 +4,7 @@ import { Buffer } from "node:buffer";
 import process from "node:process";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { minifyBytes } from "./index.js";
+import { minifyBytes } from "bminhtml";
 
 const maxInput = 64 * 1024 * 1024;
 const usage = "Usage: bminhtml < page.html > page.min.html\nReads up to 64 MiB of HTML from stdin.\n\n"

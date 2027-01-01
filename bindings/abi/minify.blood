@@ -22,6 +22,11 @@ pub fn minify_compact_into(input: [u8], mut output: [u8], keep_comments: u8) -> 
 
 priv fn minify_into_mode(input: [u8], mut output: [u8], keep_comments: u8, compact: bool) -> i32 {
     if input.len() > 64 * 1024 * 1024 { return -2 }
+    if output.len() >= input.len() {
+        let options = bminhtml.MinifyOptions { keep_comments: keep_comments != 0, compact }
+        return bminhtml.minify_into(input, mut output, options).to_i32()
+    }
+    // A smaller buffer can still fit the compacted result.
     let result = if compact { bminhtml.minify_compact(input, keep_comments != 0) }
         else { bminhtml.minify_with_options(input, keep_comments != 0) }
     if result.len() > output.len() { return -1 }
