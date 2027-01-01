@@ -11,10 +11,12 @@ Try both tools on HTML from your own site before you switch. Paste HTML or open 
 
 ## Read the results
 
-The comparison uses bminhtml 0.1.0 and [minify-html 0.18.1](https://github.com/wilsonzlin/minify-html/tree/v0.18.1) ([MIT notice](/third-party/minify-html-LICENSE.txt)). The first run gets each tool ready. Then the page times three more runs and shows the middle time of those three. The timer covers only the work of making the HTML smaller. The time to load the tools or calculate their gzip sizes is left out.
+The comparison uses bminhtml 0.1.1 and [minify-html 0.18.1](https://github.com/wilsonzlin/minify-html/tree/v0.18.1) ([MIT notice](/third-party/minify-html-LICENSE.txt)). The first run gets each tool ready. Then the page times three more runs and shows the middle time of those three. The timer covers only the work of making the HTML smaller. The time to load the tools or calculate their gzip sizes is left out.
 
 The output size shows how many bytes each tool returns. The gzip size shows how many bytes that output takes after gzip compression. Compare both numbers as well as the run time.
 
 bminhtml keeps the text and any CSS or JavaScript inside the HTML. If you use minify-html to make that CSS or JavaScript smaller, turn on those options above to see what changes. The result boxes show the output as text. Before you change your live build, open some finished pages in a browser and run the tests you normally use to check that they work.
+
+Select **Keep comments in both tools** to test the same preservation setting in both minifiers. bminhtml keeps WordPress block markers and Knockout bindings with its default settings.
 
 When you’re ready to update your build, follow the [migration guide](/bminhtml/migrate/).

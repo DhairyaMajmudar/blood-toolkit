@@ -10,6 +10,7 @@
   const chart = document.querySelector<HTMLElement>('[data-benchmark-chart]');
   const heading = document.getElementById('results');
   const tables = [...document.querySelectorAll<HTMLTableElement>('.sl-markdown-content table')];
+  for (const table of tables) table.tabIndex = 0;
   const table = tables.find((candidate) =>
     heading && heading.compareDocumentPosition(candidate) & Node.DOCUMENT_POSITION_FOLLOWING);
   if (chart && heading && table?.tBodies[0]?.rows.length) {

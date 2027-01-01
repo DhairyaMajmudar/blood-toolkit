@@ -20,6 +20,7 @@ export default defineConfig({
       social: [{ icon: 'github', label: 'GitHub', href: repository }],
       editLink: { baseUrl: `${repository}/edit/main/docs/` },
       customCss: ['./src/styles/theme.css'],
+      expressiveCode: { defaultProps: { wrap: true } },
       components: {
         Hero: './src/components/HomeHero.astro',
         Header: './src/components/PackageHeader.astro',

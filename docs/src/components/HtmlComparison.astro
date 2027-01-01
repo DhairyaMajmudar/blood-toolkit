@@ -14,7 +14,8 @@ const example = '<main   class="card">Hello  world</main><!-- generated -->';
         <small id="compare-size">Up to 1 MiB of UTF-8 HTML.</small>
       </div>
       <fieldset class="options">
-        <legend>minify-html options</legend>
+        <legend>Minifier options</legend>
+        <label><input type="checkbox" name="keep_comments" /> Keep comments in both tools</label>
         <label><input type="checkbox" name="keep_closing_tags" /> Keep closing tags</label>
         <label><input type="checkbox" name="minify_css" /> Minify inline CSS</label>
         <label><input type="checkbox" name="minify_js" /> Minify inline JavaScript</label>
@@ -28,7 +29,7 @@ const example = '<main   class="card">Hello  world</main><!-- generated -->';
   </form>
 
   <section class="results" aria-labelledby="compare-results" hidden>
-    <h2 id="compare-results">Results</h2>
+    <h2 id="compare-results" tabindex="-1">Results</h2>
     <p data-output-summary></p>
     <table>
       <thead>
@@ -56,6 +57,7 @@ const example = '<main   class="card">Hello  world</main><!-- generated -->';
 
 <script>
   import type { ComparisonRequest, ComparisonResponse } from '../lib/compare-html.worker';
+  import { comparisonInputKey, comparisonInputLimit } from '../lib/comparison-input';
 
   const comparison = document.querySelector<HTMLElement>('[data-html-comparison]');
   if (comparison) {
@@ -67,8 +69,8 @@ const example = '<main   class="card">Hello  world</main><!-- generated -->';
     const cancel = form.querySelector<HTMLButtonElement>('[data-cancel]')!;
     const status = form.querySelector<HTMLElement>('[data-status]')!;
     const results = comparison.querySelector<HTMLElement>('.results')!;
+    const resultsHeading = results.querySelector('h2')!;
     const encoder = new TextEncoder();
-    const limit = 1024 * 1024;
     const formatBytes = new Intl.NumberFormat();
     let worker: Worker | undefined;
 
@@ -86,7 +88,18 @@ const example = '<main   class="card">Hello  world</main><!-- generated -->';
     };
 
     setBusy(false);
-    form.addEventListener('input', () => {
+    try {
+      const transferred = sessionStorage.getItem(comparisonInputKey);
+      sessionStorage.removeItem(comparisonInputKey);
+      if (transferred !== null) {
+        source.value = transferred;
+        showStatus('HTML loaded from the playground. Select Compare HTML to run both minifiers.');
+      }
+    } catch {
+      // Start with the example when browser storage is unavailable.
+    }
+    form.addEventListener('input', (event) => {
+      if (event.target === file) return;
       results.hidden = true;
       showStatus('');
     });
@@ -94,7 +107,7 @@ const example = '<main   class="card">Hello  world</main><!-- generated -->';
     file.addEventListener('change', async () => {
       const selected = file.files?.[0];
       if (!selected) return;
-      if (selected.size > limit) {
+      if (selected.size > comparisonInputLimit) {
         showStatus('Choose an HTML file of 1 MiB or smaller.');
         file.value = '';
         return;
@@ -112,7 +125,10 @@ const example = '<main   class="card">Hello  world</main><!-- generated -->';
       }
     });
 
-    cancel.addEventListener('click', () => stop('Comparison canceled.'));
+    cancel.addEventListener('click', () => {
+      stop('Comparison canceled.');
+      submit.focus();
+    });
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       if (submit.disabled) return;
@@ -122,8 +138,8 @@ const example = '<main   class="card">Hello  world</main><!-- generated -->';
         source.focus();
         return;
       }
-      const input = source.value.length > limit ? null : encoder.encode(source.value);
-      if (!input || input.length > limit) {
+      const input = source.value.length > comparisonInputLimit ? null : encoder.encode(source.value);
+      if (!input || input.length > comparisonInputLimit) {
         showStatus('Enter 1 MiB or less of UTF-8 HTML.');
         return;
       }
@@ -133,6 +149,7 @@ const example = '<main   class="card">Hello  world</main><!-- generated -->';
         input,
         sdk: new URL(comparison.dataset.htmlComparison!, document.baseURI).href,
         options: {
+          keep_comments: options.has('keep_comments'),
           keep_closing_tags: options.has('keep_closing_tags'),
           minify_css: options.has('minify_css'),
           minify_js: options.has('minify_js'),
@@ -141,12 +158,19 @@ const example = '<main   class="card">Hello  world</main><!-- generated -->';
 
       try {
         worker = new Worker(new URL('../lib/compare-html.worker.ts', import.meta.url), { type: 'module' });
+        const focusWasOnSubmit = document.activeElement === submit;
         setBusy(true);
+        if (focusWasOnSubmit) cancel.focus({ preventScroll: true });
         showStatus('Loading and running both minifiers…');
-        worker.addEventListener('error', () => stop('The browser could not load the minifiers. Try again.'), { once: true });
+        const showError = (message: string) => {
+          const restoreFocus = document.activeElement === cancel;
+          stop(message);
+          if (restoreFocus) submit.focus();
+        };
+        worker.addEventListener('error', () => showError('The browser could not load the minifiers. Try again.'), { once: true });
         worker.addEventListener('message', ({ data }: MessageEvent<ComparisonResponse>) => {
           if ('error' in data) {
-            stop(data.error);
+            showError(data.error);
             return;
           }
           for (const [name, item] of Object.entries({ upstream: data.upstream, blood: data.blood })) {
@@ -159,7 +183,9 @@ const example = '<main   class="card">Hello  world</main><!-- generated -->';
             ? 'The minifiers produced identical bytes for this input.'
             : 'The outputs differ. Review them against what your site expects.';
           results.hidden = false;
+          const focusResults = document.activeElement === cancel || document.activeElement === document.body;
           stop(`Compared ${formatBytes.format(input.length)} input bytes. Results are below.`);
+          if (focusResults) resultsHeading.focus();
         }, { once: true });
         worker.postMessage(request);
       } catch {
@@ -214,6 +240,7 @@ const example = '<main   class="card">Hello  world</main><!-- generated -->';
   .compare-actions button[type='submit'] { color: var(--bp-button-text); background: var(--bp-button); border-color: var(--bp-button); }
   .compare-actions button:disabled { opacity: .64; cursor: default; }
   .results { margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid var(--bp-border); }
+  .results h2 { scroll-margin-top: calc(var(--sl-nav-height) + 1rem); }
   .results table { width: 100%; font-size: .86rem; font-variant-numeric: tabular-nums; }
   .results th, .results td { padding: .35rem .45rem; }
   .outputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }

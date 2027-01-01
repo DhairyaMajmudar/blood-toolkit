@@ -20,6 +20,16 @@ const html = minify("<p   class=note>Hello</p>");
 const bytes = minifyBytes(new TextEncoder().encode(html));
 ```
 
+### Preserve HTML comments
+
+Starting with the npm release 0.1.1, pass `{ keepComments: true }` to `minify` or `minifyBytes` to keep every HTML comment. bminhtml keeps WordPress block markers and Knockout bindings by default.
+
+```ts
+const html = minify("<p   class=note>Hello</p><!-- template marker -->", {
+  keepComments: true,
+});
+```
+
 ## Build the SDKs
 
 Build the SDKs locally for Deno, browsers, Rust, and Java. Install Blood 0.0.28, Python 3.9 or later, Clang with WebAssembly support, the WASI SDK, Rust, and JDK 17 or later. Set `JAVA_HOME` to your JDK folder and run this command from the repository root.
@@ -54,6 +64,8 @@ Make both `index.js` and `wasm.js` from `dist/sdk/js/` available next to your we
 
 In Node.js, Deno, and browsers, the first call loads and sets up WebAssembly. If you want that to happen earlier, call `init()` when your application starts.
 
+The JavaScript comment option works with the current build in Deno and browsers as well.
+
 ## Rust
 
 Add the Rust package from your build to your application's `Cargo.toml`. Set the path to the `dist/sdk/rust/` folder on your machine.
@@ -66,6 +78,8 @@ bminhtml = { path = "/path/to/bminhtml/dist/sdk/rust" }
 ```rust
 let html = bminhtml::minify("<p   class=note>Hello</p>")?;
 ```
+
+To keep all comments in a current source build, call `minify_with_options(html, true)` for text or `minify_bytes_with_options(bytes, true)` for bytes.
 
 ## Java
 
@@ -83,6 +97,8 @@ import io.github.dhairyamajmudar.bminhtml.Bminhtml;
 // In your application
 String html = Bminhtml.minify("<p   class=note>Hello</p>");
 ```
+
+To keep all comments in a current source build, call `Bminhtml.minify(input, true)` with a string or byte array.
 
 Some JDK versions require permission to run the native part of the Java package. If yours does and you run the program on the classpath, add `--enable-native-access=ALL-UNNAMED` to the command that starts Java.
 

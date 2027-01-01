@@ -1,4 +1,5 @@
 export type ComparisonOptions = {
+  keep_comments: boolean;
   keep_closing_tags: boolean;
   minify_css: boolean;
   minify_js: boolean;
@@ -41,10 +42,13 @@ function measure(run: () => Uint8Array<ArrayBuffer>) {
 self.addEventListener('message', async ({ data }: MessageEvent<ComparisonRequest>) => {
   try {
     const { minify } = await import('@minify-html/wasm');
-    const { minifyBytes }: { minifyBytes: (input: Uint8Array) => Uint8Array<ArrayBuffer> } =
+    const { minifyBytes }: {
+      minifyBytes: (input: Uint8Array, options: { keepComments: boolean }) => Uint8Array<ArrayBuffer>;
+    } =
       await import(/* @vite-ignore */ data.sdk);
     const upstream = measure(() => minify(data.input, data.options) as Uint8Array<ArrayBuffer>);
-    const blood = measure(() => minifyBytes(data.input));
+    const bloodOptions = { keepComments: data.options.keep_comments };
+    const blood = measure(() => minifyBytes(data.input, bloodOptions));
     const identical = upstream.output.length === blood.output.length
       && upstream.output.every((byte, index) => byte === blood.output[index]);
     const decoder = new TextDecoder('utf-8', { ignoreBOM: true });

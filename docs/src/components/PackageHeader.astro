@@ -41,15 +41,15 @@ const isSplash = entry.data.template === 'splash';
     margin-inline: auto;
   }
   .header-links, nav { display: flex; align-items: center; gap: clamp(.9rem, 2.5vw, 2rem); }
-  .header-links a { color: var(--sl-color-gray-2); text-decoration: none; font-size: .875rem; }
+  .header-links a { color: var(--sl-color-gray-2); text-decoration: none; font-size: .875rem; white-space: nowrap; }
   .header-links a:hover { color: var(--sl-color-white); }
+  .header-links :global(button[data-open-modal] > kbd) { display: none; }
   .header-links :global(starlight-theme-select label) { position: relative; color: var(--sl-color-gray-2); }
   .header-links :global(starlight-theme-select select) { width: 2rem; height: 2.5rem; color: transparent; padding: 0; }
   .header-links :global(starlight-theme-select .label-icon) { inset-inline-start: .4rem; }
   .header-links :global(starlight-theme-select .caret) { display: none; }
   @media (max-width: 55rem) { .header-links .wider-link { display: none; } }
   @media (max-width: 49.99rem) {
-    .package-header-docs { padding-inline-end: calc(var(--sl-menu-button-size) + .6rem); }
     .package-header-docs nav { display: none; }
     .header-links { gap: .55rem; }
   }

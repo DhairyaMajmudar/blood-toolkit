@@ -5,6 +5,8 @@ description: Run bminhtml from the terminal, call it from code, or try it in you
 
 Minify your first page with bminhtml. Use the terminal, import it in your app, or [try it in the playground](/packages/bminhtml/#playground).
 
+[bminhtml 0.1.1 on npm](https://www.npmjs.com/package/bminhtml/v/0.1.1) fixes truncated output in the CLI when piping large files, preserves WordPress block markers, and adds an option to keep all HTML comments.
+
 - [Run the CLI](#install-the-cli) to minify a file from your terminal or build script.
 - [Use it from code](#use-it-from-code) to call bminhtml from Blood or another language.
 - [Try it in your browser](#try-it-in-your-browser) to compare bminhtml with minify-html without installing anything.
@@ -78,7 +80,7 @@ The [migration guide](/bminhtml/migrate/) shows how to compare your existing out
 
 bminhtml removes extra spaces inside tags and ordinary comments between tags. It keeps the text people see, the values inside quotes, and any CSS or JavaScript inside the page. If it reaches SVG, MathML, or a part of the HTML it cannot read reliably, it copies that part and the rest of the file as they are.
 
-Knockout uses some HTML comments as instructions. bminhtml keeps those comments. If another template system uses comments to control how your page works, check a few built pages and run your usual tests before turning on bminhtml.
+The npm release preserves Knockout bindings and WordPress block markers by default. If a comment closes early with `<!-->` or `<!--->`, bminhtml copies the rest of the input as written. For other comment-based templates, use [`--keep-comments` in the CLI](/bminhtml/cli/#preserve-html-comments) or [`keepComments` in the JavaScript SDK](/bminhtml/interop/#preserve-html-comments).
 
 ## HTML from users
 
