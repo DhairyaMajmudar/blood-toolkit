@@ -51,10 +51,10 @@ You should see `<main class=card>Hi</main>`.
 
 ### Use the Blood library
 
-Add version `v0.2.0` to your Blood project.
+Add bminhtml 0.2.0 to your Blood project. The path selects the minifier package within Blood Toolkit.
 
 ```sh
-blood pkg add https://github.com/DhairyaMajmudar/blood-toolkit.git --tag v0.2.0
+blood pkg add https://github.com/DhairyaMajmudar/blood-toolkit.git --tag bminhtml-v0.2.0 --path packages/bminhtml
 ```
 
 ```text

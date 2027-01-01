@@ -1,6 +1,6 @@
 # Contributing to bminhtml
 
-Install Blood 0.0.28. The library is in `src/`, behavior tests live alongside it in `*_tests.blood`, and the command-line wrapper is in `cli/`.
+Install Blood 0.0.28. The library is in `packages/bminhtml/src/`, behavior tests live alongside it in `*_tests.blood`, and the command-line wrapper is in `cli/`.
 
 ```sh
 blood check
@@ -38,4 +38,4 @@ Enable **Analytics** in the Vercel project dashboard, then deploy to production.
 
 ## Release
 
-The package version is in `package.blood` and the compiler version is in `workspace.blood`. Tag the release commit so consumers can pin it with `blood pkg add`.
+The minifier version is in `packages/bminhtml/package.blood`. The compiler version is in `workspace.blood`. Tag Blood library releases as `bminhtml-v<version>`. The install command pins that tag and selects `packages/bminhtml`, so releases for future tools can use their own paths and tags.

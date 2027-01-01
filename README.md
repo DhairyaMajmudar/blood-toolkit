@@ -45,8 +45,10 @@ Use `minifyBytes` for byte input and `{ compact: true }` for the same opt-in beh
 
 ### Use it in Blood
 
+Add the `bminhtml` package to your Blood project.
+
 ```sh
-blood pkg add https://github.com/DhairyaMajmudar/blood-toolkit.git --tag v0.2.0
+blood pkg add https://github.com/DhairyaMajmudar/blood-toolkit.git --tag bminhtml-v0.2.0 --path packages/bminhtml
 ```
 
 ```text
