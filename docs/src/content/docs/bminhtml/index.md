@@ -54,7 +54,7 @@ You should see `<main class=card>Hi</main>`.
 Add version `v0.2.0` to your Blood project.
 
 ```sh
-blood pkg add https://github.com/DhairyaMajmudar/html-minifier.git --tag v0.2.0
+blood pkg add https://github.com/DhairyaMajmudar/blood-toolkit.git --tag v0.2.0
 ```
 
 ```text
@@ -88,8 +88,8 @@ Minifying HTML only makes it smaller. bminhtml does not scan for security threat
 
 ## Contribute
 
-Start with the [contributor guide](https://github.com/DhairyaMajmudar/html-minifier/blob/main/CONTRIBUTING.md) to build and test locally. You can use and share bminhtml under the [MIT license](/third-party/bminhtml-LICENSE.txt).
+Start with the [contributor guide](https://github.com/DhairyaMajmudar/blood-toolkit/blob/main/CONTRIBUTING.md) to build and test locally. You can use and share bminhtml under the [MIT license](/third-party/bminhtml-LICENSE.txt).
 
 ## Report an issue
 
-[Open a GitHub issue](https://github.com/DhairyaMajmudar/html-minifier/issues/new) with your bminhtml version, the CLI command or SDK call, and a small HTML sample with the expected and actual output.
+[Open a GitHub issue](https://github.com/DhairyaMajmudar/blood-toolkit/issues/new) with your bminhtml version, the CLI command or SDK call, and a small HTML sample with the expected and actual output.
