@@ -15,6 +15,7 @@ const example = '<main   class="card">Hello  world</main><!-- generated -->';
       </div>
       <fieldset class="options">
         <legend>Minifier options</legend>
+        <label><input type="checkbox" name="compact_blood" checked /> Compact whitespace and quotes in bminhtml</label>
         <label><input type="checkbox" name="keep_comments" /> Keep comments in both tools</label>
         <label><input type="checkbox" name="keep_closing_tags" /> Keep closing tags</label>
         <label><input type="checkbox" name="minify_css" /> Minify inline CSS</label>
@@ -148,6 +149,7 @@ const example = '<main   class="card">Hello  world</main><!-- generated -->';
       const request: ComparisonRequest = {
         input,
         sdk: new URL(comparison.dataset.htmlComparison!, document.baseURI).href,
+        compactBlood: options.has('compact_blood'),
         options: {
           keep_comments: options.has('keep_comments'),
           keep_closing_tags: options.has('keep_closing_tags'),

@@ -1,6 +1,8 @@
 export interface MinifyOptions {
   /** Preserve all HTML comments. Defaults to false. */
   keepComments?: boolean;
+  /** Collapse text whitespace and remove optional attribute quotes. Use for HTML with normal whitespace collapsing. Defaults to false. */
+  compact?: boolean;
 }
 
 /** Initialize WebAssembly ahead of the first call, if desired. */
