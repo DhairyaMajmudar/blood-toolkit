@@ -4,8 +4,15 @@ namespace bminhtml_abi
 /// -1 if the buffer is too small, or -2 if the input exceeds 64 MiB.
 @export("bminhtml_minify")
 pub fn minify_into(input: [u8], mut output: [u8]) -> i32 {
+    minify_into_with_options(input, mut output, 0)
+}
+
+/// Set `keep_comments` to a nonzero value to retain all comments. Returns the
+/// same byte count or error code as `minify_into`.
+@export("bminhtml_minify_with_options")
+pub fn minify_into_with_options(input: [u8], mut output: [u8], keep_comments: u8) -> i32 {
     if input.len() > 64 * 1024 * 1024 { return -2 }
-    let compact = bminhtml.minify(input)
+    let compact = bminhtml.minify_with_options(input, keep_comments != 0)
     if compact.len() > output.len() { return -1 }
     std.slice.copy_bytes(mut output, compact.view_of()).to_i32()
 }

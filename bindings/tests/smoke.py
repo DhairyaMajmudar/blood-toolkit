@@ -61,6 +61,13 @@ def main():
         cli = run(*command, cwd=consumer, input=b"<b   class=tag>Hi</b><!-- note --><i>\xff</i>",
                   capture_output=True)
         assert cli.stdout == b"<b class=tag>Hi</b><i>\xff</i>", cli.stdout
+        comments = run(*command, "--keep-comments", cwd=consumer,
+                       input=b"<!-- note --><b   class=tag>Hi</b>", capture_output=True)
+        assert comments.stdout == b"<!-- note --><b class=tag>Hi</b>", comments.stdout
+        large_text = b"x" * (1024 * 1024)
+        piped = run(*command, cwd=consumer, input=b"<b   class=tag>" + large_text + b"</b>",
+                    capture_output=True, timeout=30)
+        assert piped.stdout == b"<b class=tag>" + large_text + b"</b>"
         help_text = run(*command, "--help", cwd=consumer, capture_output=True)
         assert help_text.stdout.startswith(b"Usage: bminhtml "), help_text.stdout
         version = run(*command, "--version", cwd=consumer, capture_output=True, text=True)

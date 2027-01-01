@@ -38,3 +38,24 @@ test "Knockout bindings can use JavaScript whitespace" {
     let input = b"<!-- ko\xc2\xa0if: show --><b>Hi</b><!-- /ko\x0b--><!-- \xc2\xa0ko if: show --><i>Hi</i><!-- /ko\xc2\xa0-->"
     assert minify(input).view_of().eq(input)
 }
+
+test "abruptly closed comments cannot expose raw text to tag minification" {
+    let textarea = b"<div   id=x><!--><textarea>--><b   id=x></textarea></div>"
+    assert minify(textarea).view_of().eq(b"<div id=x><!--><textarea>--><b   id=x></textarea></div>")
+    let script = b"<!---><script>window.answer='--><a   b>'</script>"
+    assert minify(script).view_of().eq(script)
+    let style = b"<!--><style>/* --> */div::after{content:'<x   y>'}</style>"
+    assert minify(style).view_of().eq(style)
+}
+
+test "WordPress block comments survive ordinary comment removal" {
+    let input = b"<!-- note --><!-- wp:paragraph --><p   class=x>Hi</p><!-- /wp:paragraph --><!--\twp:core/latest-posts /-->"
+    let expected = b"<!-- wp:paragraph --><p class=x>Hi</p><!-- /wp:paragraph --><!--\twp:core/latest-posts /-->"
+    assert minify(input).view_of().eq(expected)
+}
+
+test "preserve all comments on request and still compact tags" {
+    let input = b"<!-- ordinary --><b   class=tag>Hi</b><!-- another -->"
+    let output = minify_with_options(input, true)
+    assert output.view_of().eq(b"<!-- ordinary --><b class=tag>Hi</b><!-- another -->")
+}

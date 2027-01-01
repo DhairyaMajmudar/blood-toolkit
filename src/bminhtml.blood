@@ -103,6 +103,14 @@ priv fn knockout_marker(body: [u8]) -> bool {
     end <= body.len() && body[word..end].eq(b"ko") && (end == body.len() || possible_binding_space(body[end]))
 }
 
+/// WordPress parses opening, closing, and self-closing block comments before rendering.
+priv fn wordpress_marker(body: [u8]) -> bool {
+    let start = skip_space(body, 0)
+    let word = if start < body.len() && body[start] == '/' { start + 1 } else { start }
+    let end = word + 3
+    end <= body.len() && body[word..end].eq(b"wp:")
+}
+
 /// Find the closing tag for `name` after `start`. Returns the input length if missing.
 priv fn raw_text_end(input: [u8], start: u64, name: str) -> u64 {
     let at = start
@@ -123,6 +131,11 @@ priv fn raw_text_end(input: [u8], start: u64, name: str) -> u64 {
 /// quoted attribute values are copied as-is. If scanning stops on foreign or
 /// ambiguous markup, the remaining bytes are copied as-is too.
 pub fn minify(input: [u8]) -> std.bytes.Bytes {
+    minify_with_options(input, false)
+}
+
+/// Set `keep_comments` to retain all HTML comments while compacting tags.
+pub fn minify_with_options(input: [u8], keep_comments: bool) -> std.bytes.Bytes {
     let output = std.bytes.Bytes.with_capacity(input.len())
     let at: u64 = 0
     while at < input.len() {
@@ -132,13 +145,17 @@ pub fn minify(input: [u8]) -> std.bytes.Bytes {
         if input.len() - at < 2 { break }
 
         if input.len() - at >= 4 && input[at..at + 4].eq(b"<!--") {
-            let close = std.bytes.find(input, at + 4, input.len(), b"--")
+            let body = at + 4
+            // Browsers close <!--> and <!---> immediately. Copy the suffix when recovery is needed.
+            if body < input.len() && input[body] == '>' { break }
+            if body + 1 < input.len() && input[body] == '-' && input[body + 1] == '>' { break }
+            let close = std.bytes.find(input, body, input.len(), b"--")
             if input.len() - close < 3 || input[close + 2] != '>' { break }
             // Remove ordinary comments between tags without joining HTML text or entities.
             let left_boundary = at == 0 || input[at - 1] == '>'
             let right_boundary = close + 3 == input.len() || input[close + 3] == '<'
-            if !left_boundary || !right_boundary || close == at + 4 || !space(input[at + 4])
-                || knockout_marker(input[at + 4..close]) {
+            if keep_comments || !left_boundary || !right_boundary || close == body || !space(input[body])
+                || knockout_marker(input[body..close]) || wordpress_marker(input[body..close]) {
                 output.push_bytes(input[at..close + 3])
             }
             at = close + 3

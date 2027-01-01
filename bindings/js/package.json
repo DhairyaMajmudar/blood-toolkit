@@ -1,6 +1,6 @@
 {
   "name": "bminhtml",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A small HTML minifier for generated pages, written in Blood",
   "license": "MIT",
   "type": "module",

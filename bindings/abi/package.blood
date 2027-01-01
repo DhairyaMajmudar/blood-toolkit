@@ -1,6 +1,6 @@
 Package {
     name: "bminhtml_abi"
     caps: []
-    ffi: Ffi { symbols: ["bminhtml_minify"] }
+    ffi: Ffi { symbols: ["bminhtml_minify", "bminhtml_minify_with_options"] }
     deps: [Dep { name: "bminhtml", source: .Path { path: "../.." } }]
 }

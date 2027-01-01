@@ -39,18 +39,28 @@ public final class Bminhtml {
 
     /** Minify a UTF-8 HTML string, up to 64 MiB when encoded. */
     public static String minify(String input) {
+        return minify(input, false);
+    }
+
+    /** Minify a UTF-8 HTML string, optionally preserving all comments. */
+    public static String minify(String input, boolean keepComments) {
         checkLength(input.length());
-        return new String(minify(input.getBytes(StandardCharsets.UTF_8)), StandardCharsets.UTF_8);
+        return new String(minify(input.getBytes(StandardCharsets.UTF_8), keepComments), StandardCharsets.UTF_8);
     }
 
     /** Minify raw HTML bytes, up to 64 MiB. The output has its own storage. */
     public static byte[] minify(byte[] input) {
+        return minify(input, false);
+    }
+
+    /** Minify raw HTML bytes, optionally preserving all comments. */
+    public static byte[] minify(byte[] input, boolean keepComments) {
         checkLength(input.length);
         byte[] output = new byte[input.length];
         if (input.length == 0) {
             return output;
         }
-        int written = minifyInto(input, output);
+        int written = minifyInto(input, output, keepComments);
         if (written < 0 || written > output.length) {
             throw new IllegalStateException("Minification failed");
         }
@@ -63,5 +73,5 @@ public final class Bminhtml {
         }
     }
 
-    private static native int minifyInto(byte[] input, byte[] output);
+    private static native int minifyInto(byte[] input, byte[] output, boolean keepComments);
 }

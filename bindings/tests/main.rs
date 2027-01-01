@@ -8,6 +8,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     assert_eq!(bminhtml::minify_bytes(&[0xff, 0x00])?, [0xff, 0x00]);
     assert_eq!(bminhtml::minify("<!-- skip -->")?, "");
+    assert_eq!(
+        bminhtml::minify_with_options(input, true)?,
+        format!("{expected}<!-- skip -->")
+    );
     assert_eq!(bminhtml::minify("")?, "");
     assert_eq!(
         bminhtml::minify_bytes(&vec![0; 64 * 1024 * 1024 + 1]),

@@ -13,6 +13,7 @@ class Smoke {
         byte[] raw = {(byte)0xff, 0};
         assert Arrays.equals(Bminhtml.minify(raw), raw);
         assert Bminhtml.minify("<!-- skip -->").isEmpty();
+        assert Bminhtml.minify(input, true).equals(expected + "<!-- skip -->");
         assert Bminhtml.minify("").isEmpty();
         try {
             Bminhtml.minify(new byte[64 * 1024 * 1024 + 1]);

@@ -19,6 +19,16 @@ import { minify } from "bminhtml";
 const html = minify("<p   class=note>Hello</p>");
 ```
 
+## Preserving comments
+
+bminhtml keeps WordPress block markers and Knockout bindings by default. Use the comment-preservation option when your app depends on other HTML comments.
+
+```sh
+npx bminhtml --keep-comments < page.html > page.min.html
+```
+
+In JavaScript and TypeScript, pass `{ keepComments: true }` as the second argument to `minify` or `minifyBytes`. In Rust, call `minify_with_options(html, true)` or `minify_bytes_with_options(bytes, true)`. Java exposes `Bminhtml.minify(html, true)` for both strings and byte arrays. In Blood, call `bminhtml.minify_with_options(bytes, true)`.
+
 ## Build from source
 
 Use Python 3.9+, Blood 0.0.28, host Clang 16+ with Wasm support, a WASI SDK with `bin/wasm-ld`, Rust and Cargo, Node.js 18+ with npm, Deno, JDK 17+ and Maven. The native archives are built for the current host. Assemble on each supported host before shipping a portable native distribution.
@@ -42,9 +52,9 @@ python3 bindings/build.py --js-only --wasi-sdk /path/to/wasi-sdk
 npm pack --pack-destination dist/sdk ./dist/sdk/js
 ```
 
-Install the local tarball with `npm install /path/to/bminhtml-0.1.0.tgz`.
+Install the local tarball with `npm install /path/to/bminhtml-0.1.1.tgz`.
 
-The tarball also includes the CLI. Run `npm exec --yes --package=/path/to/bminhtml-0.1.0.tgz -- bminhtml < page.html > page.min.html` to try it without a global install.
+The tarball also includes the CLI. Run `npm exec --yes --package=/path/to/bminhtml-0.1.1.tgz -- bminhtml < page.html > page.min.html` to try it without a global install.
 
 ```js
 import { minify, minifyBytes } from "bminhtml";

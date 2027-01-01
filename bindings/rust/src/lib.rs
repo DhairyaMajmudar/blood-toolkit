@@ -7,7 +7,13 @@ const MAX_INPUT: usize = 64 * 1024 * 1024;
 extern "C" {
     fn bminhtml_runtime_thread_enter() -> i32;
     fn bminhtml_runtime_last_trap_code() -> i32;
-    fn bminhtml_minify(input: *const u8, len: usize, output: *mut u8, capacity: usize) -> i32;
+    fn bminhtml_minify_with_options(
+        input: *const u8,
+        len: usize,
+        output: *mut u8,
+        capacity: usize,
+        keep_comments: u8,
+    ) -> i32;
 }
 
 /// An input size or Blood runtime error.
@@ -30,6 +36,11 @@ impl std::error::Error for Error {}
 
 /// Minify raw HTML bytes, up to 64 MiB.
 pub fn minify_bytes(input: &[u8]) -> Result<Vec<u8>, Error> {
+    minify_bytes_with_options(input, false)
+}
+
+/// Minify raw HTML bytes, optionally preserving all comments.
+pub fn minify_bytes_with_options(input: &[u8], keep_comments: bool) -> Result<Vec<u8>, Error> {
     if input.len() > MAX_INPUT {
         return Err(Error::InputTooLarge);
     }
@@ -43,11 +54,12 @@ pub fn minify_bytes(input: &[u8]) -> Result<Vec<u8>, Error> {
         if bminhtml_runtime_thread_enter() != 0 {
             return Err(Error::MinificationFailed);
         }
-        let written = bminhtml_minify(
+        let written = bminhtml_minify_with_options(
             input.as_ptr(),
             input.len(),
             output.as_mut_ptr(),
             output.len(),
+            u8::from(keep_comments),
         );
         if bminhtml_runtime_last_trap_code() != 0 {
             return Err(Error::MinificationFailed);
@@ -63,5 +75,11 @@ pub fn minify_bytes(input: &[u8]) -> Result<Vec<u8>, Error> {
 
 /// Minify a UTF-8 HTML string, up to 64 MiB when encoded.
 pub fn minify(input: &str) -> Result<String, Error> {
-    String::from_utf8(minify_bytes(input.as_bytes())?).map_err(|_| Error::MinificationFailed)
+    minify_with_options(input, false)
+}
+
+/// Minify a UTF-8 HTML string, optionally preserving all comments.
+pub fn minify_with_options(input: &str, keep_comments: bool) -> Result<String, Error> {
+    String::from_utf8(minify_bytes_with_options(input.as_bytes(), keep_comments)?)
+        .map_err(|_| Error::MinificationFailed)
 }

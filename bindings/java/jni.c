@@ -3,7 +3,7 @@
 #include "bminhtml.h"
 
 JNIEXPORT jint JNICALL Java_io_github_dhairyamajmudar_bminhtml_Bminhtml_minifyInto(
-    JNIEnv *env, jclass type, jbyteArray input, jbyteArray output
+    JNIEnv *env, jclass type, jbyteArray input, jbyteArray output, jboolean keep_comments
 ) {
     (void)type;
     jsize input_length = (*env)->GetArrayLength(env, input);
@@ -26,8 +26,8 @@ JNIEXPORT jint JNICALL Java_io_github_dhairyamajmudar_bminhtml_Bminhtml_minifyIn
 
     jint written = -1;
     if (bminhtml_runtime_thread_enter() == 0) {
-        written = bminhtml_minify((const uint8_t *)source, input_length,
-                                 (uint8_t *)destination, output_length);
+        written = bminhtml_minify_with_options((const uint8_t *)source, input_length,
+                                              (uint8_t *)destination, output_length, keep_comments);
         if (bminhtml_runtime_last_trap_code() != 0) {
             written = -1;
         }

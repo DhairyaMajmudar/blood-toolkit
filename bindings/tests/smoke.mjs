@@ -21,6 +21,9 @@ for (const input of [new Int8Array([1]), { [Symbol.toStringTag]: "Uint8Array" }]
   }
 }
 equal(minify("<!-- skip -->"), "");
+equal(minify(input, { keepComments: true }), expected + "<!-- skip -->");
+equal(new TextDecoder().decode(minifyBytes(encoder.encode(input), { keepComments: true })), expected + "<!-- skip -->");
+equal(minify("<!-- wp:latest-posts /-->"), "<!-- wp:latest-posts /-->");
 equal(minify(""), "");
 try {
   minifyBytes(new Uint8Array(64 * 1024 * 1024 + 1));
