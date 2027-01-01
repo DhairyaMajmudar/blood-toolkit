@@ -5,9 +5,11 @@ import process from "node:process";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { minifyBytes } from "bminhtml";
+import { minifyFiles } from "./files.js";
 
 const maxInput = 64 * 1024 * 1024;
-const usage = "Usage: bminhtml < page.html > page.min.html\nReads up to 64 MiB of HTML from stdin.\n\n"
+const usage = "Usage: bminhtml < page.html > page.min.html\n       bminhtml [options] <file or folder>...\n\n"
+  + "Reads up to 64 MiB of HTML from stdin. Given paths, rewrites HTML files in place.\n\n"
   + "  -h, --help       Show this help\n"
   + "  -v, --version    Show the installed version\n"
   + "  --keep-comments  Preserve all HTML comments\n"
@@ -15,15 +17,26 @@ const usage = "Usage: bminhtml < page.html > page.min.html\nReads up to 64 MiB o
 const args = process.argv.slice(2);
 const keepComments = args.includes("--keep-comments");
 const compact = args.includes("--compact");
+const paths = args.filter(arg => !arg.startsWith("-"));
 
 if (args.length === 1 && (args[0] === "-h" || args[0] === "--help")) {
   process.stdout.write(usage);
 } else if (args.length === 1 && (args[0] === "-v" || args[0] === "--version")) {
   const metadata = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
   process.stdout.write(`${metadata.version}\n`);
-} else if (args.length !== Number(keepComments) + Number(compact)) {
+} else if (args.length !== Number(keepComments) + Number(compact) + paths.length) {
   process.stderr.write(usage);
   process.exitCode = 2;
+} else if (paths.length > 0) {
+  try {
+    const { files, before, after } = await minifyFiles(paths, { keepComments, compact });
+    const saved = before === 0 ? 0 : (1 - after / before) * 100;
+    process.stdout.write(`${files} HTML ${files === 1 ? "file" : "files"}: `
+      + `${before} to ${after} bytes (${saved.toFixed(1)}% smaller)\n`);
+  } catch (error) {
+    process.stderr.write(`bminhtml: ${error.message}\n`);
+    process.exitCode = 1;
+  }
 } else {
   try {
     const chunks = [];
