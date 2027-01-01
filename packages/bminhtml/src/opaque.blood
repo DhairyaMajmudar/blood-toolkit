@@ -1,0 +1,90 @@
+namespace bminhtml
+
+/// Tags that open preformatted text or switch the parser between HTML and foreign markup.
+priv fn changes_context(input: [u8], start: u64, end: u64) -> bool {
+    std.bytes.eq_ignore_ascii_case(input, start, end, "pre")
+        || std.bytes.eq_ignore_ascii_case(input, start, end, "listing")
+        || std.bytes.eq_ignore_ascii_case(input, start, end, "plaintext")
+        || std.bytes.eq_ignore_ascii_case(input, start, end, "foreignobject")
+        || std.bytes.eq_ignore_ascii_case(input, start, end, "annotation-xml")
+}
+
+/// SVG and MathML tags whose contents follow HTML rules.
+priv fn html_content(input: [u8], start: u64, end: u64) -> bool {
+    std.bytes.eq_ignore_ascii_case(input, start, end, "desc")
+        || std.bytes.eq_ignore_ascii_case(input, start, end, "mi")
+        || std.bytes.eq_ignore_ascii_case(input, start, end, "mn")
+        || std.bytes.eq_ignore_ascii_case(input, start, end, "mo")
+        || std.bytes.eq_ignore_ascii_case(input, start, end, "ms")
+        || std.bytes.eq_ignore_ascii_case(input, start, end, "mtext")
+}
+
+/// Check that only text separates `at` from the closing tag for the letters in `start..end`.
+priv fn closes_next(input: [u8], at: u64, start: u64, end: u64) -> bool {
+    let marker = std.bytes.find_byte(input, at, input.len(), '<')
+    let length = end - start
+    if input.len() - marker < length + 3 || input[marker + 1] != '/' { return false }
+    let offset: u64 = 0
+    while offset < length {
+        if (input[marker + 2 + offset] | 0x20) != (input[start + offset] | 0x20) { return false }
+        offset += 1
+    }
+    let after = input[marker + 2 + length]
+    after == '>' || after == '/' || space(after)
+}
+
+/// Find the end of an `svg`, `math`, or `noscript` element whose contents begin at `start`.
+/// Returns the input length unless HTML and foreign parsing agree on where it ends.
+priv fn opaque_end(input: [u8], start: u64, name: str) -> u64 {
+    let depth: u64 = 1
+    let at = start
+    while at < input.len() {
+        at = std.bytes.find_byte(input, at, input.len(), '<')
+        if input.len() - at < 3 { break }
+        if input.len() - at >= 4 && input[at..at + 4].eq(b"<!--") {
+            let body = at + 4
+            if body < input.len() && input[body] == '>' { break }
+            if body + 1 < input.len() && input[body] == '-' && input[body + 1] == '>' { break }
+            let close = std.bytes.find(input, body, input.len(), b"--")
+            if input.len() - close < 3 || input[close + 2] != '>' { break }
+            at = close + 3
+            continue
+        }
+
+        let closing = input[at + 1] == '/'
+        let name_start = at + (if closing { 2 } else { 1 })
+        if !alpha(input[name_start]) {
+            if closing || input[at + 1] == '!' || input[at + 1] == '?' { break }
+            at += 1
+            continue
+        }
+        let name_end = name_start
+        while name_end < input.len() && !space(input[name_end])
+            && input[name_end] != '/' && input[name_end] != '>' { name_end += 1 }
+        if name_end == input.len() { break }
+        let end = tag_end(input, name_end)
+        if end >= input.len() { break }
+
+        if std.bytes.eq_ignore_ascii_case(input, name_start, name_end, name) {
+            if closing {
+                depth -= 1
+                if depth == 0 {
+                    // With scripting on, noscript is raw text and ends at the first closing tag.
+                    if name == "noscript" && raw_text_end(input, start, name) != at { break }
+                    return end + 1
+                }
+            } else {
+                if name == "noscript" || input[end - 1] == '/' { break }
+                depth += 1
+            }
+        } else if !closing {
+            if changes_context(input, name_start, name_end) { break }
+            let tag = special_tag(input, name_start, name_end)
+            // These contents parse differently in HTML and foreign markup, so accept only plain text.
+            if tag != "svg" && tag != "math" && (tag != "" || html_content(input, name_start, name_end))
+                && !closes_next(input, end + 1, name_start, name_end) { break }
+        }
+        at = end + 1
+    }
+    input.len()
+}
