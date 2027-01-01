@@ -1,5 +1,6 @@
 ---
 import PackageArtwork from './PackageArtwork.astro';
+import { dependencies } from '../../package.json';
 import { docsHref } from '../lib/doc-markdown';
 
 const isMinifier = Astro.locals.starlightRoute.entry.id === 'packages/bminhtml';
@@ -12,7 +13,7 @@ const isMinifier = Astro.locals.starlightRoute.entry.id === 'packages/bminhtml';
         <a href={docsHref('/#packages')}>Packages</a>
         <span aria-hidden="true">/</span>
         <span>bminhtml</span>
-        <span class="release-version">v0.1.1</span>
+        <span class="release-version">v{dependencies.bminhtml}</span>
       </div>
     )}
     <h1 id="_top">{isMinifier ? 'Smaller HTML.' : 'Fast tools.'}<br /><span>Built in Blood.</span></h1>

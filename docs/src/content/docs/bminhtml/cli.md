@@ -41,11 +41,12 @@ bminhtml < page.html > page.min.html
 | --- | --- |
 | `-h`, `--help` | Show command usage and available options. |
 | `-v`, `--version` | Print the installed version. |
+| `--compact` | Enable extra shortening, including removing quotes around safe attribute values. |
 | `--keep-comments` | Preserve every HTML comment. Available from 0.1.1. |
 
 ## Preserve HTML comments
 
-bminhtml 0.1.1 keeps WordPress block markers and Knockout bindings by default. Use `--keep-comments` if your build depends on other comments.
+bminhtml keeps WordPress block markers and Knockout bindings by default. Use `--keep-comments` if your build depends on other comments.
 
 ```sh
 npx bminhtml --keep-comments < page.html > page.min.html

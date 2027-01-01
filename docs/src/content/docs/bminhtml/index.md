@@ -5,7 +5,7 @@ description: Run bminhtml from the terminal, call it from code, or try it in you
 
 Minify your first page with bminhtml. Use the terminal, import it in your app, or [try it in the playground](/packages/bminhtml/#playground).
 
-[bminhtml 0.1.1 on npm](https://www.npmjs.com/package/bminhtml/v/0.1.1) fixes truncated output in the CLI when piping large files, preserves WordPress block markers, and adds an option to keep all HTML comments.
+[bminhtml 0.2.0 on npm](https://www.npmjs.com/package/bminhtml/v/0.2.0) adds optional compact mode and a native Node.js build for Apple Silicon macOS. It uses WebAssembly where a native build is unavailable.
 
 - [Run the CLI](#install-the-cli) to minify a file from your terminal or build script.
 - [Use it from code](#use-it-from-code) to call bminhtml from Blood or another language.
@@ -51,10 +51,10 @@ You should see `<main class=card>Hi</main>`.
 
 ### Use the Blood library
 
-Add version `v0.1.1` to your Blood project with this command.
+If you have access to the GitHub repository, add version `v0.2.0` to your Blood project with this command.
 
 ```sh
-blood pkg add https://github.com/DhairyaMajmudar/bminhtml.git --tag v0.1.1
+blood pkg add https://github.com/DhairyaMajmudar/bminhtml.git --tag v0.2.0
 ```
 
 ```text
@@ -88,4 +88,8 @@ Minifying HTML only makes it smaller. bminhtml does not scan for security threat
 
 ## Contribute
 
-To help with the project, start with the [contributor guide](https://github.com/DhairyaMajmudar/bminhtml/blob/main/CONTRIBUTING.md). If something goes wrong, open a [GitHub issue](https://github.com/DhairyaMajmudar/bminhtml/issues) and include a small piece of HTML that shows the problem. You can use and share bminhtml under the [MIT license](https://github.com/DhairyaMajmudar/bminhtml/blob/main/LICENSE).
+To discuss a contribution or request source access, [contact the maintainer](mailto:majmudar777@gmail.com?subject=bminhtml%20contribution). You can use and share bminhtml under the [MIT license](/third-party/bminhtml-LICENSE.txt).
+
+## Report an issue
+
+[Email a bminhtml bug report](mailto:majmudar777@gmail.com?subject=bminhtml%20bug%20report) with your bminhtml version, the CLI command or SDK call, and a small HTML sample with the expected and actual output.

@@ -1,8 +1,8 @@
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
+import { contributePath, maintainerGitHub, reportIssuePath } from './src/lib/community-links.mjs';
 
 const productionDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-const repository = 'https://github.com/DhairyaMajmudar/bminhtml';
 
 export default defineConfig({
   output: 'static',
@@ -17,8 +17,7 @@ export default defineConfig({
       title: 'Blood Packages',
       favicon: '/favicon-core-spark.png',
       logo: { src: './src/assets/core-spark.png' },
-      social: [{ icon: 'github', label: 'GitHub', href: repository }],
-      editLink: { baseUrl: `${repository}/edit/main/docs/` },
+      social: [{ icon: 'github', label: 'Maintainer on GitHub', href: maintainerGitHub }],
       customCss: ['./src/styles/theme.css'],
       expressiveCode: { defaultProps: { wrap: true } },
       components: {
@@ -49,8 +48,8 @@ export default defineConfig({
         {
           label: 'Community',
           items: [
-            { label: 'Contribute', link: `${repository}/blob/main/CONTRIBUTING.md` },
-            { label: 'Report an issue', link: `${repository}/issues` },
+            { label: 'Contribute', link: contributePath },
+            { label: 'Report an issue', link: reportIssuePath },
           ],
         },
       ],

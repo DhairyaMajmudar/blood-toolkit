@@ -1,12 +1,11 @@
 ---
 import { Icon } from '@astrojs/starlight/components';
-import { docsHref } from '../lib/doc-markdown';
 
 const sample = '<main   class="hero">\n  <h1   id="title">Hello</h1>\n  <p>Built in Blood.</p>\n</main><!-- end hero -->';
 const output = '<main class=hero><h1 id=title>Hello</h1><p>Built in Blood.</p></main>';
 ---
 
-<section id="playground" class="playground" aria-label="HTML playground" data-sdk={docsHref('/demo/bminhtml/index.js')}>
+<section id="playground" class="playground" aria-label="HTML playground">
   <div class="playground-toolbar">
     <div class="playground-tabs" role="group" aria-label="Playground view">
       <button data-view="edit" aria-pressed="true" disabled>Playground</button>
@@ -58,7 +57,6 @@ const output = '<main class=hero><h1 id=title>Hello</h1><p>Built in Blood.</p></
   const playground = document.querySelector<HTMLElement>('#playground');
   if (playground) {
     const required = <T extends HTMLElement = HTMLElement>(selector: string) => playground.querySelector<T>(selector)!;
-    const sdk = new URL(playground.dataset.sdk!, document.baseURI).href;
     const input = required<HTMLTextAreaElement>('#playground-input');
     const sample = input.defaultValue;
     const output = required('[data-output]');
@@ -73,7 +71,7 @@ const output = '<main class=hero><h1 id=title>Hello</h1><p>Built in Blood.</p></
     let view = 'edit';
     let update: number | undefined;
     let worker: Worker | undefined;
-    let minifier: Promise<{ minify: (source: string, options: { compact: boolean }) => string }> | undefined;
+    let minifier: Promise<typeof import('bminhtml/wasm')> | undefined;
 
     function showCode(element: HTMLElement, html: string) {
       if (html.length > 6000) {
@@ -112,7 +110,7 @@ const output = '<main class=hero><h1 id=title>Hello</h1><p>Built in Blood.</p></
         return;
       }
       try {
-        minifier ??= import(/* @vite-ignore */ sdk);
+        minifier ??= import('bminhtml/wasm');
         const { minify } = await minifier;
         if (source !== input.value || view !== 'edit') return;
         const compact = minify(source, { compact: true });
@@ -171,7 +169,6 @@ const output = '<main class=hero><h1 id=title>Hello</h1><p>Built in Blood.</p></
         }, { once: true });
         worker.postMessage({
           input: bytes,
-          sdk,
           compactBlood: true,
           options: { keep_comments: false, keep_closing_tags: false, minify_css: false, minify_js: false },
         } satisfies ComparisonRequest);

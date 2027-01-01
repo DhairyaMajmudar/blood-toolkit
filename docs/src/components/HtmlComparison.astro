@@ -1,9 +1,8 @@
 ---
-const sdk = import.meta.env.BASE_URL.replace(/\/$/, '') + '/demo/bminhtml/index.js';
 const example = '<main   class="card">Hello  world</main><!-- generated -->';
 ---
 
-<section class="comparison" data-html-comparison={sdk}>
+<section class="comparison" data-html-comparison>
   <form>
     <fieldset class="controls" disabled>
       <label for="compare-source">Input HTML</label>
@@ -148,7 +147,6 @@ const example = '<main   class="card">Hello  world</main><!-- generated -->';
       const options = new FormData(form);
       const request: ComparisonRequest = {
         input,
-        sdk: new URL(comparison.dataset.htmlComparison!, document.baseURI).href,
         compactBlood: options.has('compact_blood'),
         options: {
           keep_comments: options.has('keep_comments'),

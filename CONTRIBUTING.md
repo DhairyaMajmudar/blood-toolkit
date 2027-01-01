@@ -28,11 +28,7 @@ Run `npm run build` from `docs/` to check the production build. Vercel builds th
 
 The build generates `/llms.txt`, `/llms-full.txt`, and a `.md` URL for each published Markdown guide. Edit the guide itself to update both versions.
 
-The homepage demo uses the browser SDK staged in `docs/public/demo/bminhtml/`. Regenerate these files after changing the Blood minifier or JavaScript binding. Run this command from the repository root with Blood, Clang and the WASI SDK installed.
-
-```sh
-python3 bindings/build.py --docs-demo --wasi-sdk /path/to/wasi-sdk
-```
+The playground and comparison import `bminhtml/wasm` from the npm dependency pinned in `docs/package.json`. After publishing a new SDK, update that pin and commit the npm lockfile with the docs changes.
 
 ### Vercel setup
 

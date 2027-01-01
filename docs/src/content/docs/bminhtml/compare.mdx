@@ -12,7 +12,7 @@ Try both tools on HTML from your own site before you switch. Paste HTML or open 
 
 ## Read the results
 
-The comparison uses the bminhtml build bundled with BloodKit and [minify-html 0.18.1](https://github.com/wilsonzlin/minify-html/tree/v0.18.1) ([MIT notice](/third-party/minify-html-LICENSE.txt)). The first run gets each tool ready. Then the page times three more runs and shows the middle time of those three. The timer covers only the work of making the HTML smaller. The time to load the tools or calculate their gzip sizes is left out.
+The comparison uses the WebAssembly binding from [bminhtml 0.2.0 on npm](https://www.npmjs.com/package/bminhtml/v/0.2.0) and [minify-html 0.18.1](https://github.com/wilsonzlin/minify-html/tree/v0.18.1) ([MIT notice](/third-party/minify-html-LICENSE.txt)). The first run gets each tool ready. Then the page times three more runs and shows the middle time of those three. The timer covers only the work of making the HTML smaller. The time to load the tools or calculate their gzip sizes is left out.
 
 The output size shows how many bytes each tool returns. The gzip size shows how many bytes that output takes after gzip compression. Compare both numbers as well as the run time.
 

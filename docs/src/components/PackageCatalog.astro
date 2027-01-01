@@ -1,5 +1,6 @@
 ---
 import { Icon } from '@astrojs/starlight/components';
+import { dependencies } from '../../package.json';
 import PackageArtwork from './PackageArtwork.astro';
 import PackageFooter from './PackageFooter.astro';
 import { docsHref } from '../lib/doc-markdown';
@@ -7,7 +8,7 @@ import { docsHref } from '../lib/doc-markdown';
 const packages = [
   {
     name: 'bminhtml',
-    version: '0.1.1',
+    version: dependencies.bminhtml,
     description: 'Minify HTML without changing text or inline code.',
     artwork: 'bminhtml' as const,
     href: docsHref('/packages/bminhtml/'),

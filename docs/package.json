@@ -16,7 +16,8 @@
     "@fontsource-variable/geist-mono": "6.0.2",
     "@minify-html/wasm": "0.18.1",
     "@vercel/analytics": "2.0.1",
-    "astro": "7.5.5"
+    "astro": "7.5.5",
+    "bminhtml": "0.2.0"
   },
   "overrides": {
     "svgo": {

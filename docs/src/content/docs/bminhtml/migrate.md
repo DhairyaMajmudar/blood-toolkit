@@ -31,7 +31,7 @@ Replace the old command with this one. It reads the same input and writes to the
 npm exec -- bminhtml < dist/index.html > dist/index.min.html
 ```
 
-If your upstream command uses `--keep-comments`, pass that same flag to bminhtml 0.1.1. JavaScript callers can pass `{ keepComments: true }` to the bminhtml SDK.
+If your upstream command uses `--keep-comments`, pass that same flag to bminhtml. JavaScript callers can pass `{ keepComments: true }` to the bminhtml SDK.
 
 Use your project’s actual paths and keep the old command handy until you’ve checked the new build. If your app calls minify-html from code, see the [language integration guide](/bminhtml/interop/) for the bminhtml API or CLI example for your language.
 

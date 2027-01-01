@@ -20,6 +20,10 @@ const html = minify("<p   class=note>Hello</p>");
 const bytes = minifyBytes(new TextEncoder().encode(html));
 ```
 
+On Node.js, bminhtml 0.2.0 loads the native add-on on Apple Silicon macOS and uses WebAssembly on other platforms. Import from `bminhtml/wasm` to choose WebAssembly explicitly.
+
+Pass `{ compact: true }` to enable extra shortening, including removing quotes around safe attribute values.
+
 ### Preserve HTML comments
 
 Starting with the npm release 0.1.1, pass `{ keepComments: true }` to `minify` or `minifyBytes` to keep every HTML comment. bminhtml keeps WordPress block markers and Knockout bindings by default.
@@ -52,17 +56,15 @@ console.log(minify("<p   class=note>Hello</p>"));
 
 ## Browsers
 
-Make both `index.js` and `wasm.js` from `dist/sdk/js/` available next to your web page. Use a module script to import and call the minifier.
+In a bundled browser app, install bminhtml from npm and import its WebAssembly entry point. For a plain HTML page without a bundler, serve `index.js`, `api.js`, and `wasm.js` from `dist/sdk/js/` together and import from the relative `index.js` path.
 
-```html
-<script type="module">
-  import { minify } from "./index.js";
+```js
+import { minify } from "bminhtml/wasm";
 
-  console.log(minify("<p   class=note>Hello</p>"));
-</script>
+console.log(minify("<p   class=note>Hello</p>"));
 ```
 
-In Node.js, Deno, and browsers, the first call loads and sets up WebAssembly. If you want that to happen earlier, call `init()` when your application starts.
+When using WebAssembly, the first call sets up the engine. Call `init()` during startup if you want to initialize it earlier.
 
 The JavaScript comment option works with the current build in Deno and browsers as well.
 
@@ -89,7 +91,7 @@ Run this command to install the JAR file from your build. Maven will then be abl
 mvn -f dist/sdk/java/pom.xml install
 ```
 
-Add `io.github.dhairyamajmudar:bminhtml:0.1.0` as a Maven dependency.
+Add `io.github.dhairyamajmudar:bminhtml:0.2.0` as a Maven dependency.
 
 ```java
 import io.github.dhairyamajmudar.bminhtml.Bminhtml;
