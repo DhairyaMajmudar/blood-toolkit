@@ -1,30 +1,24 @@
 ---
 import { readLargeSampleMedians } from '../lib/benchmark-results';
 
-const scale = 300;
 const number = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 const results = readLargeSampleMedians(Astro.locals.starlightRoute.entry.body)
   .sort((left, right) => left.time - right.time);
+const slowest = results.at(-1)?.time ?? 1;
 ---
 
 {results.length > 0 && (
   <figure class="benchmark-chart" aria-labelledby="benchmark-chart-title">
-    <figcaption>
-      <strong id="benchmark-chart-title">Ranked bars</strong>
-      <span>Median runtime on the larger sample</span>
-    </figcaption>
-    <p class="chart-scale">0–{scale} ms · Lower is faster</p>
+    <figcaption id="benchmark-chart-title">Ranked bars</figcaption>
     <dl>
       {results.map(({ name, time }) => (
-        <div class:list={['bench-row', { primary: name === 'bminhtml', outside: time > scale }]}>
+        <div class:list={['bench-row', { primary: name === 'bminhtml' }]}>
           <dt>{name}</dt>
           <dd>{number.format(time)} ms</dd>
-          {time > scale
-            ? <dd class="outside-note">Outside the chart scale</dd>
-            : <dd class="bench-track" aria-hidden="true">
-                <span style={{ width: `${time / scale * 100}%` }}></span>
-              </dd>}
+          <dd class="bench-track" aria-hidden="true">
+            <span style={{ width: `${time / slowest * 100}%` }}></span>
+          </dd>
         </div>
       ))}
     </dl>
@@ -39,19 +33,14 @@ const results = readLargeSampleMedians(Astro.locals.starlightRoute.entry.body)
 
 <style>
   .benchmark-chart { margin: 1.2rem 0; padding: clamp(.85rem, 3vw, 1.25rem); border: 1px solid var(--bp-border); border-radius: .65rem; background: var(--bp-panel); }
-  figcaption { display: grid; gap: .15rem; margin-bottom: .9rem; }
-  figcaption strong { color: var(--sl-color-white); font-size: 1.1rem; font-weight: 620; letter-spacing: -.025em; }
-  figcaption span { color: var(--sl-color-gray-2); font-size: .83rem; }
-  .chart-scale { margin: 0 0 .3rem; padding-bottom: .4rem; border-bottom: 1px solid var(--bp-border); color: var(--sl-color-gray-2); font: .73rem var(--bp-mono); }
+  figcaption { margin-bottom: .9rem; color: var(--sl-color-white); font-size: 1.1rem; font-weight: 620; letter-spacing: -.025em; }
   dl, dd { margin: 0; }
   .bench-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: .28rem .6rem; padding-block: .38rem; color: var(--sl-color-white); font: clamp(.72rem, 2.6vw, .83rem)/1.35 var(--bp-mono); }
   dt { overflow-wrap: anywhere; }
   dd { text-align: end; white-space: nowrap; }
-  .bench-track, .outside-note { grid-column: 1 / -1; }
+  .bench-track { grid-column: 1 / -1; }
   .bench-track { height: .36rem; border-radius: .15rem; background: var(--bp-raised); }
   .bench-track span { display: block; height: 100%; border-radius: inherit; background: var(--bp-comparator); }
   .primary { color: var(--bp-accent); }
   .primary .bench-track span { background: var(--bp-accent); }
-  .outside { margin-top: .4rem; padding-top: .6rem; border-top: 1px solid var(--bp-border); }
-  .outside-note { color: var(--sl-color-gray-2); text-align: start; font-size: .7rem; }
 </style>

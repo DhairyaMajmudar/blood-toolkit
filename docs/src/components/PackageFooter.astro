@@ -1,12 +1,11 @@
 ---
 import { Icon } from '@astrojs/starlight/components';
-import { contributePath, maintainerGitHub, repository } from '../lib/community-links.mjs';
-import { docsHref } from '../lib/doc-markdown';
+import { contributingGuide, maintainerGitHub, repository } from '../lib/community-links.mjs';
 ---
 
 <div class="package-footer">
   <a class="credit" href={maintainerGitHub}>Created by <strong>Dhairya Majmudar</strong></a>
-  <a href={docsHref(contributePath)}>Contribute</a>
+  <a href={contributingGuide}>Contribute</a>
   <a href={repository} aria-label="Source on GitHub">GitHub <span aria-hidden="true">↗</span></a>
   <a class="sponsor" href="https://github.com/sponsors/DhairyaMajmudar"><Icon name="heart" /> Sponsor</a>
 </div>

@@ -1,6 +1,6 @@
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
-import { contributePath, reportIssuePath, repository } from './src/lib/community-links.mjs';
+import { contributingGuide, reportIssueUrl, repository } from './src/lib/community-links.mjs';
 
 const productionDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
@@ -48,8 +48,8 @@ export default defineConfig({
         {
           label: 'Community',
           items: [
-            { label: 'Contribute', link: contributePath },
-            { label: 'Report an issue', link: reportIssuePath },
+            { label: 'Contribute', link: contributingGuide },
+            { label: 'Report an issue', link: reportIssueUrl },
           ],
         },
       ],

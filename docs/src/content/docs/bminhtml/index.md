@@ -73,11 +73,3 @@ The [migration guide](/bminhtml/migrate/) shows how to compare your existing out
 bminhtml removes extra spaces inside tags and ordinary comments between tags. It keeps the text people see, the values inside quotes, and any CSS or JavaScript inside the page. If it reaches SVG, MathML, or a part of the HTML it cannot read reliably, it copies that part and the rest of the file as they are.
 
 The npm release preserves Knockout bindings and WordPress block markers by default. If a comment closes early with `<!-->` or `<!--->`, bminhtml copies the rest of the input as written. For other comment-based templates, use [`--keep-comments` in the CLI](/bminhtml/cli/#preserve-html-comments) or [`keepComments` in the JavaScript SDK](/bminhtml/interop/#preserve-html-comments).
-
-## Contribute
-
-Start with the [contributor guide](https://github.com/DhairyaMajmudar/blood-toolkit/blob/main/CONTRIBUTING.md) to build and test locally. You can use and share bminhtml under the [MIT license](/third-party/bminhtml-LICENSE.txt).
-
-## Report an issue
-
-[Open a GitHub issue](https://github.com/DhairyaMajmudar/blood-toolkit/issues/new) with your bminhtml version, the CLI command or SDK call, and a small HTML sample with the expected and actual output.

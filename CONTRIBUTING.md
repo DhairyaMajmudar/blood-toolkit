@@ -10,7 +10,11 @@ blood lint
 blood build bminhtml_cli.main -o bminhtml
 ```
 
-Keep input and output handling in the CLI so the library stays usable without host capabilities. Add a small test that demonstrates the behavior affected by your change. For performance work, include the fixture and upstream command, verify the output first, then report timings and output sizes. The [benchmark instructions](docs/src/content/docs/bminhtml/benchmarks.md) show the current comparison.
+Keep input and output handling in the CLI so the library stays usable without host capabilities. Add a small test that demonstrates the behavior affected by your change. For performance work, include the fixture and upstream command, verify the output first, then report timings and output sizes. The [benchmark guide](docs/src/content/docs/bminhtml/benchmarks.md) show the current comparison.
+
+## Report a bug
+
+[Open a GitHub issue](https://github.com/DhairyaMajmudar/blood-toolkit/issues/new) with your bminhtml version, the CLI command or SDK call, and a small HTML sample with the expected and actual output.
 
 ## Documentation
 

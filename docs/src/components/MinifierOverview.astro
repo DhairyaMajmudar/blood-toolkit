@@ -27,7 +27,7 @@ const slowest = Math.max(blood.time, upstream.time);
     <div class="benchmark-comparison">
       <div class="benchmark-metric">
         <strong>{ratio}×</strong>
-        <span>as fast as minify-html on this sample</span>
+        <span>as fast as minify-html</span>
       </div>
       <dl aria-label="Median runtimes, lower is faster">
         {[blood, upstream].map(({ name, time }) => (
@@ -41,10 +41,7 @@ const slowest = Math.max(blood.time, upstream.time);
         ))}
       </dl>
     </div>
-    <div class="benchmark-footer">
-      <span>Apple M5 · bminhtml 0.2.0 vs minify-html 0.18.1</span>
-      <a href={docsHref('/bminhtml/benchmarks/')}>See all six tools <span aria-hidden="true">→</span></a>
-    </div>
+    <a class="benchmark-link" href={docsHref('/bminhtml/benchmarks/')}>View benchmarks <span aria-hidden="true">→</span></a>
   </section>
   <MinifierPlayground />
   <PackageFooter />
@@ -68,7 +65,7 @@ const slowest = Math.max(blood.time, upstream.time);
     text-wrap: balance;
   }
   p { margin: .35rem 0 0; text-wrap: pretty; }
-  p, .benchmark-footer { color: var(--sl-color-gray-2); font-size: .88rem; }
+  p { color: var(--sl-color-gray-2); font-size: .88rem; }
   .benchmark-comparison {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
@@ -97,9 +94,8 @@ const slowest = Math.max(blood.time, upstream.time);
   .benchmark-track span { background: var(--bp-comparator); }
   .primary dd { color: var(--bp-accent); }
   .primary .benchmark-track span { background: var(--bp-accent); }
-  .benchmark-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; }
-  .benchmark-footer a { color: var(--bp-accent); font-weight: 580; text-decoration: none; }
-  .benchmark-footer a:hover, .benchmark-footer a:focus-visible { text-decoration: underline; }
+  .benchmark-link { justify-self: start; color: var(--bp-accent); font-size: .88rem; font-weight: 580; text-decoration: none; }
+  .benchmark-link:hover, .benchmark-link:focus-visible { text-decoration: underline; }
   @media (max-width: 35rem) {
     .benchmark-comparison { grid-template-columns: minmax(0, 1fr); }
     .benchmark-metric { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .7rem; }
