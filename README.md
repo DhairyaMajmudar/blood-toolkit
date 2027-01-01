@@ -16,6 +16,11 @@
 
 ## Get started with bminhtml
 
+[![bminhtml npm version](https://npmx.dev/api/registry/badge/version/bminhtml)](https://npmx.dev/package/bminhtml)
+[![bminhtml license](https://npmx.dev/api/registry/badge/license/bminhtml)](LICENSE)
+[![bminhtml install size](https://npmx.dev/api/registry/badge/size/bminhtml)](https://npmx.dev/package/bminhtml)
+[![bminhtml monthly downloads](https://npmx.dev/api/registry/badge/downloads-month/bminhtml)](https://npmx.dev/package/bminhtml)
+
 bminhtml is the first tool in the toolkit. It strips ordinary HTML comments and extra whitespace inside tags while preserving text, quoted attribute values, and inline CSS and JavaScript by default. Run it in a terminal or import it into your build.
 
 ### Try it in your terminal
