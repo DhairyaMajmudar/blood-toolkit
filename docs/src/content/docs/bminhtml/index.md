@@ -70,7 +70,7 @@ Use a bminhtml package (SDK) to call the minifier from Node.js, TypeScript, Deno
 
 ## Try it in your browser
 
-Open the [browser comparison](/bminhtml/compare/). Run the sample or paste HTML from your own build. You can see what each tool changes and how many bytes each one saves.
+Open the [playground](/packages/bminhtml/#playground) and select **Compare minifiers**. Run the sample or paste HTML from your own build. You can see what each tool changes and how many bytes each one saves.
 
 ## Migrating from minify-html?
 

@@ -25,7 +25,7 @@ const isMinifier = Astro.locals.starlightRoute.entry.id === 'packages/bminhtml';
         <span aria-hidden="true">{isMinifier ? '→' : '↓'}</span>
       </a>
       {isMinifier ? (
-        <a class="package-link" href={docsHref('/bminhtml/compare/')} data-open-comparison>
+        <a class="package-link" href="#playground" data-open-comparison>
           Compare your HTML <span aria-hidden="true">↗</span>
         </a>
       ) : (

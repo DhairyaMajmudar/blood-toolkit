@@ -46,17 +46,14 @@ const output = '<main class=hero><h1 id=title>Hello</h1><p>Built in Blood.</p></
   <div class="playground-footer">
     <span class="local-label">Runs in your browser</span>
     <span class="playground-status" role="status" data-status></span>
-    <div class="comparison-links" data-comparison-links hidden>
-      <button type="button" data-edit-input>Edit input</button>
-      <a href={docsHref('/bminhtml/compare/')} data-full-comparison>More comparison options <span aria-hidden="true">↗</span></a>
-    </div>
+    <button type="button" data-edit-input hidden>Edit input</button>
   </div>
   <noscript><p>Enable JavaScript to minify your own HTML.</p></noscript>
 </section>
 
 <script>
   import type { ComparisonRequest, ComparisonResponse } from '../lib/compare-html.worker';
-  import { comparisonInputKey, comparisonInputLimit } from '../lib/comparison-input';
+  import { comparisonInputLimit } from '../lib/comparison-input';
 
   const playground = document.querySelector<HTMLElement>('#playground');
   if (playground) {
@@ -190,7 +187,7 @@ const output = '<main class=hero><h1 id=title>Hello</h1><p>Built in Blood.</p></
       window.clearTimeout(update);
       for (const pane of panes) pane.hidden = pane.dataset.pane !== next;
       for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.view === next));
-      required('[data-comparison-links]').hidden = next !== 'compare';
+      editInput.hidden = next !== 'compare';
       if (next === 'compare') compare();
       else queueMinification();
     }
@@ -205,15 +202,6 @@ const output = '<main class=hero><h1 id=title>Hello</h1><p>Built in Blood.</p></
     editInput.addEventListener('click', () => {
       selectView('edit');
       input.focus();
-    });
-    required('[data-full-comparison]').addEventListener('click', (event) => {
-      if (!(event instanceof MouseEvent) || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      if (!input.value.trim() || !sourceBytes()) return;
-      try {
-        sessionStorage.setItem(comparisonInputKey, input.value);
-      } catch {
-        // The link still works when browser storage is unavailable.
-      }
     });
     for (const tab of tabs) {
       tab.disabled = false;
@@ -247,7 +235,7 @@ const output = '<main class=hero><h1 id=title>Hello</h1><p>Built in Blood.</p></
     scroll-margin-top: calc(var(--sl-nav-height) + 1rem);
   }
   .playground [hidden] { display: none; }
-  .playground-toolbar, .playground-tabs, .pane-label, .playground-footer, .comparison-links {
+  .playground-toolbar, .playground-tabs, .pane-label, .playground-footer {
     display: flex;
     align-items: center;
     gap: .75rem;
@@ -300,8 +288,6 @@ const output = '<main class=hero><h1 id=title>Hello</h1><p>Built in Blood.</p></
   .local-label { font: .7rem var(--bp-mono); }
   .local-label::before { content: ''; display: inline-block; vertical-align: .12rem; width: .36rem; height: .36rem; border-radius: 50%; margin-inline-end: .5rem; background: var(--bp-code-value); }
   .playground-status { color: var(--bp-code-value); font: .74rem var(--bp-mono); }
-  .comparison-links { flex-wrap: wrap; }
-  .comparison-links a { color: var(--bp-accent); }
   noscript p { margin: .6rem 1rem; font-size: .85rem; }
   @media (max-width: 43rem) {
     .playground-panes { grid-template-columns: minmax(0, 1fr); }

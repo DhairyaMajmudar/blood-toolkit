@@ -42,7 +42,6 @@ export default defineConfig({
         {
           label: 'Evaluate',
           items: [
-            { label: 'Compare minifiers', slug: 'bminhtml/compare' },
             { label: 'Migration guide', slug: 'bminhtml/migrate' },
             { label: 'Benchmarks', slug: 'bminhtml/benchmarks' },
           ],
