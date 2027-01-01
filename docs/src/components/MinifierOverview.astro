@@ -4,8 +4,8 @@ import MinifierPlayground from './MinifierPlayground.astro';
 import { docsHref } from '../lib/doc-markdown';
 
 const results = [
-  { name: 'bminhtml', time: 37.2 },
-  { name: 'minify-html', time: 86.8 },
+  { name: 'bminhtml', time: 38.6 },
+  { name: 'minify-html', time: 86.7 },
 ];
 ---
 
@@ -13,7 +13,7 @@ const results = [
 <section class="benchmark-overview" aria-labelledby="benchmark-overview-title">
   <div>
     <h2 id="benchmark-overview-title">How fast is bminhtml?</h2>
-    <p>Median time for 4.66 MB of generated HTML, including startup.</p>
+    <p>Native CLI median for 4.66 MB of generated HTML, including startup.</p>
     <a href={docsHref('/bminhtml/benchmarks/')}>See all six tools <span aria-hidden="true">→</span></a>
   </div>
   <dl>
