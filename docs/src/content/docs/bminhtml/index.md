@@ -1,37 +1,33 @@
 ---
 title: bminhtml Quickstart
-description: Run bminhtml from the terminal, call it from code, or try it in your browser.
+description: Install the bminhtml CLI, minify a file, or call bminhtml from your code.
 ---
 
-Minify your first page with bminhtml. Use the terminal, import it in your app, or [try it in the playground](/packages/bminhtml/#playground).
+Minify your first HTML file from the terminal, or call bminhtml from your application.
 
-[bminhtml 0.2.0 on npm](https://www.npmjs.com/package/bminhtml/v/0.2.0) adds optional compact mode and a native Node.js build for Apple Silicon macOS. It uses WebAssembly where a native build is unavailable.
+[bminhtml 0.2.0](https://www.npmjs.com/package/bminhtml/v/0.2.0) adds optional compact mode. Its npm package includes a native add-on for ARM64 Node.js on macOS and uses WebAssembly when the add-on cannot load.
 
 - [Run the CLI](#install-the-cli) to minify a file from your terminal or build script.
 - [Use it from code](#use-it-from-code) to call bminhtml from Blood or another language.
-- [Try it in your browser](#try-it-in-your-browser) to compare bminhtml with minify-html without installing anything.
 
 ## Install the CLI
 
-With Node.js 18 or later, try [bminhtml from npm](https://www.npmjs.com/package/bminhtml) on a short sample.
+You need Node.js 18 or later and npm. Open a terminal in your project folder and install bminhtml as a development dependency.
 
 ```sh
-printf '%s' '<main   class=card>Hi</main><!-- build -->' | npx bminhtml
+npm install --save-dev bminhtml
+npx bminhtml --version
 ```
 
-You should see this output.
-
-```html
-<main class=card>Hi</main>
-```
-
-To minify a file, send the output to a new file.
+From the same project folder, run the command below. Replace `page.html` with the path to the HTML file you want to minify.
 
 ```sh
 npx bminhtml < page.html > page.min.html
 ```
 
-See the [CLI reference](/bminhtml/cli/) for project and global installs, flags, and exit codes.
+`page.min.html` contains the minified HTML. Use a different output path from your input file so the shell does not overwrite your original.
+
+See the [CLI reference](/bminhtml/cli/) for one-off runs, global installation, Windows PowerShell, and flags such as `--compact`.
 
 ## Use it from code
 
@@ -67,10 +63,6 @@ Pass your HTML to the library as bytes. It returns the smaller HTML as a `std.by
 ### Use bminhtml from another language
 
 Use a bminhtml package (SDK) to call the minifier from Node.js, TypeScript, Deno, a browser, Rust, or Java. In Go and Python, run the command-line tool from your program. The [language integration guide](/bminhtml/interop/) shows how to build the packages and gives an example for each language.
-
-## Try it in your browser
-
-Open the [playground](/packages/bminhtml/#playground) and select **Compare minifiers**. Run the sample or paste HTML from your own build. You can see what each tool changes and how many bytes each one saves.
 
 ## Migrating from minify-html?
 

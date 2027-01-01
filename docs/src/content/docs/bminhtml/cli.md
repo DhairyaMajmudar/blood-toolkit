@@ -3,37 +3,55 @@ title: Command-line interface
 description: Run bminhtml from npm and look up CLI usage, options, and exit codes.
 ---
 
-The [bminhtml CLI on npm](https://www.npmjs.com/package/bminhtml) requires Node.js 18 or later.
+The [bminhtml CLI on npm](https://www.npmjs.com/package/bminhtml) requires Node.js 18 or later and npm. The same commands work with the native add-on or the WebAssembly fallback. See [runtime support](/bminhtml/interop/#nodejs-and-typescript) for details.
 
 ## Usage
 
-Run the CLI directly with npm.
+### In a project build
+
+From your project root, install bminhtml as a development dependency and check the installed version.
+
+```sh
+npm install --save-dev bminhtml
+npx bminhtml --version
+```
+
+Use `npx bminhtml` from your terminal. Inside an npm script, call `bminhtml` directly.
+
+### Try it once
+
+Run the command without adding bminhtml to your project. If npm prompts you, confirm the package download.
 
 ```sh
 npx bminhtml < page.html > page.min.html
 ```
 
-bminhtml reads up to 64 MiB of HTML from standard input and writes the minified HTML to standard output. Use a separate output file, since the shell opens it for writing before bminhtml reads the input.
-
-### In a project build
-
-Install bminhtml as a development dependency for use in a build.
-
-```sh
-npm install --save-dev bminhtml
-npm exec -- bminhtml < page.html > page.min.html
-```
-
-You can also call `bminhtml` by name inside an npm script.
-
 ### From any directory
 
-Install the command globally to put it on your PATH.
+Install globally if you want the `bminhtml` command on your PATH.
 
 ```sh
 npm install --global bminhtml
-bminhtml < page.html > page.min.html
+bminhtml --version
 ```
+
+Once installed globally, use `bminhtml` in place of `npx bminhtml` in the examples.
+
+## Minify an HTML file
+
+From your project folder, replace `page.html` with the path to your HTML file and choose an output filename.
+
+```sh
+npx bminhtml < page.html > page.min.html
+```
+
+On Windows PowerShell, run the redirection through Command Prompt.
+
+```powershell
+cmd.exe /d /c 'npx bminhtml < page.html > page.min.html'
+```
+
+The CLI reads up to 64 MiB from standard input and writes the minified HTML to standard output. Open `page.min.html` to see the result. Use a different output file so the shell does not overwrite your input before bminhtml reads it.
 
 ## Options
 
@@ -41,8 +59,14 @@ bminhtml < page.html > page.min.html
 | --- | --- |
 | `-h`, `--help` | Show command usage and available options. |
 | `-v`, `--version` | Print the installed version. |
-| `--compact` | Enable extra shortening, including removing quotes around safe attribute values. |
+| `--compact` | Collapse extra text whitespace and remove quotes that HTML does not require. |
 | `--keep-comments` | Preserve every HTML comment. Available from 0.1.1. |
+
+To opt in to compact mode, pass the flag before redirecting the file.
+
+```sh
+npx bminhtml --compact < page.html > page.min.html
+```
 
 ## Preserve HTML comments
 

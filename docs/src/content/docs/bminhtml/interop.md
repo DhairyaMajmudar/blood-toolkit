@@ -20,7 +20,7 @@ const html = minify("<p   class=note>Hello</p>");
 const bytes = minifyBytes(new TextEncoder().encode(html));
 ```
 
-On Node.js, bminhtml 0.2.0 loads the native add-on on Apple Silicon macOS and uses WebAssembly on other platforms. Import from `bminhtml/wasm` to choose WebAssembly explicitly.
+The bminhtml 0.2.0 npm package includes a native add-on for ARM64 Node.js on macOS. Linux, Windows, Intel Macs, and Apple Silicon Macs running x64 Node.js under Rosetta use WebAssembly. ARM64 Node.js also falls back to WebAssembly if the add-on fails to load. Import from `bminhtml/wasm` to choose WebAssembly explicitly.
 
 Pass `{ compact: true }` to enable extra shortening, including removing quotes around safe attribute values.
 
